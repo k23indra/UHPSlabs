@@ -1,4 +1,4 @@
-/* Demo1 - Coat Blue: 실험복 파랑과 흰 배경, 왼쪽 글 / 오른쪽 큰 사진 */
+/* UHPS Lab 공통 디자인. 색은 아래 :root 에서 수정 */
 :root{--bg:#fff;--surface:#fff;--ink:#12233b;--muted:#586980;--line:#d8e1ec;--accent:#1f56a8;--tint:#eff4fa;
 --fd:"Pretendard",sans-serif;--fb:"Pretendard",sans-serif;--wide:1240px;--gut:24px;--head:96px}
 
@@ -208,18 +208,21 @@ html:has(.lb[open]){overflow:hidden}
   html{scroll-behavior:auto}
 }
 
-/* ---------- 여기부터 이 디자인 전용 ---------- */
+/* ---------- 세부 디자인 ---------- */
 h1,h2,h3{letter-spacing:-.02em}
 .site-head{border-bottom:1px solid var(--line)}
 .site-nav>ul>li>a:hover{color:var(--accent)}
 .hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);min-height:min(640px,74vh)}
 .hero-t{padding:64px 56px 56px max(24px,calc((100vw - 1240px)/2));display:flex;flex-direction:column;justify-content:center}
+/* 왼쪽 소개 글 배경: 캠퍼스 사진. 덮개 색의 .82 숫자(2곳)가 클수록 사진이 흐려짐 */
+.hero-t{position:relative;isolation:isolate;overflow:hidden}
+.hero-t::before{content:"";position:absolute;inset:-8px;z-index:-1;background:linear-gradient(rgba(240,246,254,.82),rgba(240,246,254,.82)),url(images/main/Main_Body1.png) center/cover;filter:blur(1.5px)}
 .kick{font-weight:700;color:var(--accent)}
 .hero h1{font-size:clamp(64px,8.4vw,124px);font-weight:800;line-height:1;color:var(--accent);letter-spacing:-.05em;margin:6px 0 10px -4px}
 .sub{text-wrap:balance;font-size:clamp(20px,1.9vw,27px);font-weight:700;line-height:1.3}
-.desc{margin-top:18px;color:var(--muted);font-size:17px;max-width:44ch}
+.desc{margin-top:18px;color:#3d4c62;font-size:17px;max-width:44ch}
 .quick{display:grid;gap:12px;max-width:340px;margin-top:34px}
-.q{display:flex;align-items:center;gap:16px;height:60px;padding:0 24px;border:1px solid #00306c;border-radius:4px;color:#00306c;font-size:17px;font-weight:700;transition:background .25s,color .25s}
+.q{display:flex;align-items:center;gap:16px;height:60px;padding:0 24px;border:1px solid #00306c;border-radius:4px;background:#fff;color:#00306c;font-size:17px;font-weight:700;transition:background .25s,color .25s}
 .q span{flex:1}.q i:first-child{font-size:20px;width:24px;text-align:center}.q .go{font-size:14px;transition:transform .25s}
 .q:hover{background:#00306c;color:#fff}.q:hover .go{transform:translateX(4px)}
 .areas{display:grid;grid-template-columns:repeat(3,1fr);border-top:3px solid var(--accent)}
@@ -229,7 +232,6 @@ h1,h2,h3{letter-spacing:-.02em}
 .newpubs li,.news li{border-top:1px solid #c9d6e6}.newpubs li{padding:18px 0}.newpubs b{display:block;font-size:18px;line-height:1.4}.newpubs span{display:block;color:var(--muted);font-size:15px;margin-top:4px}.newpubs em{font-size:15px;color:var(--accent);font-style:normal;font-weight:600}
 .news a{display:flex;justify-content:space-between;gap:16px;padding:17px 0;font-weight:600}.news a:hover{color:var(--accent)}.news time{color:var(--muted);font-weight:400;flex:none}
 .more{display:inline-block;margin-top:20px;font-weight:700;color:var(--accent);border-bottom:2px solid}
-.campus img{width:100%;height:clamp(180px,24vw,360px);object-fit:cover}
 /* 안쪽 페이지 */
 .page-head{background:var(--accent);color:#fff;padding:72px 0 44px}.page-head h1{font-weight:800}.jump a{opacity:.85}.page-head .jump a:hover{color:#fff;opacity:1;text-decoration:underline;text-underline-offset:6px}
 .sec+.sec{border-top:1px solid var(--line)}.sec-t{font-weight:800}.grp-t{padding-left:14px;border-left:5px solid var(--accent)}
