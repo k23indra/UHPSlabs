@@ -1,772 +1,215 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Facilities - KENTECH UHPS Lab</title>
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
-    <style>
-        /* [공통 스타일 - Master Code 적용] */
-        body { margin: 0; padding: 0; font-family: 'Noto Sans KR', sans-serif; color: #333; line-height: 1.6; }
-        a { text-decoration: none; color: inherit; }
-        ul { list-style: none; padding: 0; margin: 0; }
-        
-        /* 헤더 */
-        header { 
-            display: flex; justify-content: space-between; align-items: center; 
-            padding: 0 70px; 
-            height: 100px; 
-            border-bottom: 1px solid #ddd; background: #fff; 
-            position: sticky; top: 0; z-index: 1000;
-            overflow: visible; 
-            white-space: nowrap; 
-        }
-        
-        .logo { display: flex; align-items: center; height: 100px; gap: 20px; }
-        
-        .logo-img-fixed {
-            height: 45px;   
-            width: auto;    
-            object-fit: contain; 
-            display: block;
-            transition: height 0.3s; 
-        }
-
-        nav > ul { display: flex; gap: 25px; height: 100%; align-items: center; }
-        nav > ul > li { position: relative; height: 100%; display: flex; align-items: center; cursor: pointer; }
-        nav > ul > li > a { font-weight: 500; font-size: 16px; transition: all 0.3s; display: flex; align-items: center; height: 100%; }
-        nav > ul > li > a:hover { color: #004094; }
-
-        /* 드롭다운 */
-        .dropdown-content { 
-            display: none; 
-            position: absolute; top: 100%; left: 50%; transform: translateX(-50%); 
-            background-color: #fff; 
-            min-width: 200px; 
-            height: auto !important; 
-            box-shadow: 0 10px 20px rgba(0,0,0,0.15); 
-            border: 1px solid #ddd; border-top: 4px solid #004094; 
-            padding: 15px 0; 
-            z-index: 9999; border-radius: 0 0 8px 8px; 
-        }
-        .dropdown-content::before { content: ""; position: absolute; top: -20px; left: 0; width: 100%; height: 20px; background: transparent; }
-        .dropdown-content li { display: block; text-align: center; }
-        .dropdown-content a { padding: 15px 10px; color: #444; font-size: 15px; font-weight: 500; width: 100%; display: block; height: auto; box-sizing: border-box; }
-        .dropdown-content a:hover { background-color: #f4f8fb; color: #004094; font-weight: bold; }
-        .dropdown:hover .dropdown-content, .dropdown.active .dropdown-content { display: block; }
-
-        /* [Facilities 전용 스타일] */
-        .container { max-width: 1200px; margin: 0 auto; padding: 80px 20px; min-height: 600px; }
-        
-        /* 탭 섹션 */
-        .fac-section { display: none; animation: fadeIn 0.5s ease-in-out; }
-        .fac-section.active { display: block; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-
-        /* 섹션 헤더 */
-        .category-header { 
-            font-size: 28px; font-weight: 700; color: #000; 
-            margin-bottom: 30px; margin-top: 60px;
-            display: flex; align-items: center; gap: 10px;
-            padding-bottom: 15px; position: relative; width: fit-content;
-        }
-        .category-header::after { content: ""; position: absolute; left: 0; bottom: 0; width: 50px; height: 3px; background-color: #000; }
-        .category-header::before { content: "◆"; font-size: 20px; color: #000; }
-        .fac-section > .category-header:first-child { margin-top: 0; }
-
-        /* 갤러리 그리드 */
-        .gallery-grid { 
-            display: grid; 
-            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); 
-            gap: 30px; 
-            margin-bottom: 50px; 
-        }
-
-        /* 갤러리 아이템 */
-        .gallery-item { cursor: pointer; transition: transform 0.3s; }
-        .gallery-item:hover { transform: translateY(-5px); }
-        
-        .thumb-box {
-            width: 100%; height: 220px; 
-            border: 1px solid #ddd; 
-            background-color: #f9f9f9;
-            display: flex; align-items: center; justify-content: center;
-            overflow: hidden;
-            margin-bottom: 15px;
-        }
-        .thumb-img { width: 100%; height: 100%; object-fit: contain; }
-        .thumb-title { text-align: center; font-size: 18px; font-weight: 700; color: #000; }
-
-        /* 모달창 */
-        .modal {
-            display: none; position: fixed; z-index: 99999; 
-            left: 0; top: 0; width: 100%; height: 100%; 
-            background-color: rgba(0, 0, 0, 0.9); 
-            align-items: center; justify-content: center; flex-direction: column;
-        }
-        .modal-content-wrapper {
-            position: relative; max-width: 90%; max-height: 80%;
-            display: flex; align-items: center; justify-content: center;
-        }
-        .modal-img { max-width: 100%; max-height: 80vh; object-fit: contain; border: 2px solid #fff; }
-        .modal-caption { color: #fff; font-size: 20px; margin-top: 20px; font-weight: 500; }
-        .close-btn {
-            position: absolute; top: 30px; right: 40px;
-            color: #fff; font-size: 40px; font-weight: bold; cursor: pointer; z-index: 100001;
-        }
-        .nav-btn {
-            position: absolute; top: 50%; transform: translateY(-50%);
-            color: #fff; font-size: 50px; cursor: pointer; padding: 20px;
-            user-select: none; z-index: 100001; transition: color 0.3s;
-        }
-        .nav-btn:hover { color: #004094; }
-        .prev-btn { left: 50px; }
-        .next-btn { right: 50px; }
-
-        /* 푸터 */
-        footer { background: #fff; color: #333; padding: 60px 20px; border-top: 1px solid #eee; font-size: 14px; }
-        .footer-inner { max-width: 1200px; margin: 0 auto; text-align: left; }
-        .footer-contact { display: flex; gap: 30px; align-items: center; font-weight: bold; font-size: 16px; color: #000; margin-bottom: 20px; }
-        .contact-label { font-size: 18px; font-weight: 900; margin-right: 10px; }
-        .footer-line { height: 1px; background-color: #ddd; border: none; margin: 20px 0; }
-        .footer-info { line-height: 1.8; color: #555; font-weight: 500; }
-        .footer-info span { margin-right: 15px; }
-
-        /* ★★★ [반응형 스타일] ★★★ */
-        @media screen and (max-width: 1600px) {
-            header { padding: 0 30px; }
-            .logo { gap: 15px; }
-            .logo-img-fixed { height: 30px; }
-            nav > ul { gap: 15px; }
-            nav > ul > li > a { font-size: 12px; }
-        }
-        @media screen and (max-width: 1100px) {
-            header { padding: 0 15px; }
-            .logo-img-fixed { height: 25px; }
-            nav > ul { gap: 10px; }
-            nav > ul > li > a { font-size: 10px; }
-        }
-        @media screen and (max-width: 870px) {
-            header { height: auto; flex-direction: column; padding: 20px; gap: 20px; }
-            .logo { height: auto; margin-bottom: 10px; width: 100%; justify-content: center; }
-            .logo-img-fixed { height: 25px; }
-            nav > ul { flex-wrap: wrap; justify-content: center; gap: 10px 20px; width: 100%; }
-            nav > ul > li > a { font-size: 14px; }
-            
-            .container { padding: 50px 20px; }
-
-            .footer-contact { flex-direction: column; align-items: flex-start; gap: 8px; font-size: 12px; }
-            .footer-contact span:nth-child(even) { display: none; }
-            .footer-info span { display: block; margin-bottom: 3px; font-size: 9px; }
-            .footer-info span:nth-child(even) { display: none; }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Facilities - KENTECH UHPS Lab</title>
+<meta name="description" content="Ultra-High Power Semiconductor Lab, KENTECH">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="style.css">
 </head>
-<body>
-
-    <header>
-        <div class="logo">
-            <a href="index.html"><img src="images/common/UHPS_Logo.png" alt="UHPS Logo" class="logo-img-fixed"></a>
-            <a href="https://www.kentech.ac.kr/main.do" target="_blank"><img src="images/common/KENTECH_Logo.png" alt="KENTECH Logo" class="logo-img-fixed"></a>
-        </div>
-        <nav>
-            <ul>
-                <li><a href="index.html">Home</a></li>
-                <li class="dropdown">
-                    <a href="javascript:void(0)" onclick="toggleDropdown(event)">Members</a>
-                    <ul class="dropdown-content">
-                        <li><a href="members.html#supervisor">Supervisor</a></li>
-                        <li><a href="members.html#researcher">Researcher</a></li>
-                        <li><a href="members.html#alumni">Alumni</a></li>
-                    </ul>
-                </li>
-                <li><a href="research.html">Research</a></li>
-                <li><a href="publication.html">Publication</a></li>
-                <li class="dropdown">
-                    <a href="javascript:void(0)" onclick="toggleDropdown(event)" style="color:#004094;">Facilities</a> 
-                    <ul class="dropdown-content">
-                        <li><a href="#office" onclick="showTab('office')">Office</a></li>
-                        <li><a href="#equipment" onclick="showTab('equipment')">Equipment</a></li>
-                    </ul>
-                </li>
-                <li><a href="education.html">Education</a></li>
-                <li><a href="gallery.html">Gallery</a></li>
-                <li><a href="notice.html">Notice</a></li>
-            </ul>
-        </nav>
-    </header>
-
-    <div class="container">
-        
-        <section id="office" class="fac-section">
-            <div class="category-header">Student Office</div>
-            <div class="gallery-grid">
-                <div class="gallery-item" onclick="openModal('student_office1')">
-                    <div class="thumb-box"><img loading="lazy" src="images/facilities/Office/StudentOffice1_1.png" alt="Student Office1" class="thumb-img"></div>
-                    <div class="thumb-title">Student Office</div>
-                    <div class="thumb-title">(2024~)</div>
-                </div>
-                <div class="gallery-item" onclick="openModal('student_office2')">
-                    <div class="thumb-box"><img loading="lazy" src="images/facilities/Office/StudentOffice2_1.png" alt="Student Office2" class="thumb-img"></div>
-                    <div class="thumb-title">Student Office</div>
-                    <div class="thumb-title">(2022~2023)</div>
-                </div>
-            </div>
-
-            <div class="category-header">UHPS Laboratory</div>
-            <div class="gallery-grid">
-                <div class="gallery-item" onclick="openModal('Laboratory1')">
-                    <div class="thumb-box"><img loading="lazy" src="images/facilities/Office/Laboratory1_1.png" alt="Laboratory1" class="thumb-img"></div>
-                    <div class="thumb-title">UHPS Laboratory</div>
-                    <div class="thumb-title">(2026~)</div>
-                </div>
-                <div class="gallery-item" onclick="openModal('Laboratory2')">
-                    <div class="thumb-box"><img loading="lazy" src="images/facilities/Office/Laboratory2_1.png" alt="Laboratory2" class="thumb-img"></div>
-                    <div class="thumb-title">UHPS Laboratory</div>
-                    <div class="thumb-title">(2023~2025)</div>
-                </div>
-            </div>
-
-
-
-            <div class="category-header">University</div>
-            <div class="gallery-grid">
-                <div class="gallery-item" onclick="openModal('kentech1')">
-                    <div class="thumb-box"><img loading="lazy" src="images/facilities/Office/KENTECH1_1.png" alt="KENTECH" class="thumb-img"></div>
-                    <div class="thumb-title">KENTECH</div>
-                    <div class="thumb-title">(developing)</div>
-                </div>
-            </div>
-        </section>
-
-        <section id="equipment" class="fac-section">
-            
-            <div class="category-header">Steady-State Characterization</div>
-            <div class="gallery-grid">
-                <div class="gallery-item" onclick="openModal('b1505')">
-                    <div class="thumb-box"><img loading="lazy" src="images/facilities/Equipment/B1505_1.png" class="thumb-img"></div>
-                    <div class="thumb-title">B1505</div>
-                </div>
-                <div class="gallery-item" onclick="openModal('b1506')">
-                    <div class="thumb-box"><img loading="lazy" src="images/facilities/Equipment/B1506_1.png" class="thumb-img"></div>
-                    <div class="thumb-title">B1506</div>
-                </div>
-                <div class="gallery-item" onclick="openModal('b1500')">
-                    <div class="thumb-box"><img loading="lazy" src="images/facilities/Equipment/B1500_1.png" class="thumb-img"></div>
-                    <div class="thumb-title">B1500</div>
-                </div>
-                <div class="gallery-item" onclick="openModal('iptest')">
-                    <div class="thumb-box"><img loading="lazy" src="images/facilities/Equipment/IPtest_1.png" class="thumb-img"></div>
-                    <div class="thumb-title">IPtest - Mostrak</div>
-                </div>
-                <div class="gallery-item" onclick="openModal('basic_probestation')">
-                    <div class="thumb-box"><img loading="lazy" src="images/facilities/Equipment/BasicProbestation_1.png" class="thumb-img"></div>
-                    <div class="thumb-title">Probestation</div>
-                </div>
-                <div class="gallery-item" onclick="openModal('20kv_probestation')">
-                    <div class="thumb-box"><img loading="lazy" src="images/facilities/Equipment/20kVProbestation_1.png" class="thumb-img"></div>
-                    <div class="thumb-title">20kV Probestation</div>
-                </div>
-                <div class="gallery-item" onclick="openModal('auto_probestation')">
-                    <div class="thumb-box"><img loading="lazy" src="images/facilities/Equipment/AutoProbestation_1.png" class="thumb-img"></div>
-                    <div class="thumb-title">Auto Probestation</div>
-                </div>
-                <div class="gallery-item" onclick="openModal('CryogenicChamberProbestation')">
-                    <div class="thumb-box"><img loading="lazy" src="images/facilities/Equipment/CryogenicChamberProbestation_1.png" class="thumb-img"></div>
-                    <div class="thumb-title">He-4K Probestation</div>
-                </div>    
-                <div class="gallery-item" onclick="openModal('LN2Probestation')">
-                    <div class="thumb-box"><img loading="lazy" src="images/facilities/Equipment/LN2Probestation_1.png" class="thumb-img"></div>
-                    <div class="thumb-title">LN2-77K Probestation</div>       
-                </div>       
-                <div class="gallery-item" onclick="openModal('370b')">
-                    <div class="thumb-box"><img loading="lazy" src="images/facilities/Equipment/370B_1.png" class="thumb-img"></div>
-                    <div class="thumb-title">370B</div>
-                </div>                
-                <div class="gallery-item" onclick="openModal('371a')">
-                    <div class="thumb-box"><img loading="lazy" src="images/facilities/Equipment/371A_1.png" class="thumb-img"></div>
-                    <div class="thumb-title">371A</div>
-                </div>
-                 <div class="gallery-item" onclick="openModal('CS5400')">
-                    <div class="thumb-box"><img loading="lazy" src="images/facilities/Equipment/CS5400_1.png" class="thumb-img"></div>
-                    <div class="thumb-title">CS-5400</div>
-                </div>
-                
-            </div>
-
-            <div class="category-header">Electrical Analysis</div>
-            <div class="gallery-grid">
-                <div class="gallery-item" onclick="openModal('e4980')">
-                    <div class="thumb-box"><img loading="lazy" src="images/facilities/Equipment/E4980_1.png" class="thumb-img"></div>
-                    <div class="thumb-title">E4980</div>
-                    <div class="thumb-title">LCR Meter</div>                    
-                </div>
-                <div class="gallery-item" onclick="openModal('e4990')">
-                    <div class="thumb-box"><img loading="lazy" src="images/facilities/Equipment/E4990_1.png" class="thumb-img"></div>
-                    <div class="thumb-title">E4990</div>
-                    <div class="thumb-title">Impedance Analyzer</div>                    
-                </div>
-                <div class="gallery-item" onclick="openModal('e4991')">
-                    <div class="thumb-box"><img loading="lazy" src="images/facilities/Equipment/E4991_1.png" class="thumb-img"></div>
-                    <div class="thumb-title">E4991</div>
-                    <div class="thumb-title">RF Impedance Analyzer</div>
-                </div>
-                <div class="gallery-item" onclick="openModal('N9322C')">
-                    <div class="thumb-box"><img loading="lazy" src="images/facilities/Equipment/N9322C_1.png" class="thumb-img"></div>
-                    <div class="thumb-title">N9322C</div>
-                    <div class="thumb-title">Spectrum Analyzer</div>
-                </div>  
-                <div class="gallery-item" onclick="openModal('FPL1003')">
-                    <div class="thumb-box"><img loading="lazy" src="images/facilities/Equipment/FPL1003_1.png" class="thumb-img"></div>
-                    <div class="thumb-title">FPL1003</div>
-                    <div class="thumb-title">Spectrum Analyzer</div>
-                </div> 
-                <div class="gallery-item" onclick="openModal('34461A')">
-                    <div class="thumb-box"><img loading="lazy" src="images/facilities/Equipment/34461A_1.png" class="thumb-img"></div>
-                    <div class="thumb-title">34461A</div>
-                    <div class="thumb-title">Digital Multimenter</div>
-                </div>     
-                <div class="gallery-item" onclick="openModal('4kHall')">
-                    <div class="thumb-box"><img loading="lazy" src="images/facilities/Equipment/4kHall_1.png" class="thumb-img"></div>
-                    <div class="thumb-title">4k Hall System</div>
-                    <div class="thumb-title">Hall Mobility</div>                    
-                </div>                           
-            </div>
-
-            <div class="category-header">Physical Analysis</div>
-            <div class="gallery-grid">
-                <div class="gallery-item" onclick="openModal('vhxx1')">
-                    <div class="thumb-box"><img loading="lazy" src="images/facilities/Equipment/VHXX1_1.png" class="thumb-img"></div>
-                    <div class="thumb-title">VHX-X1</div>
-                    <div class="thumb-title">Digital Microscope</div>
-                </div>
-                <div class="gallery-item" onclick="openModal('VR6000')">
-                    <div class="thumb-box"><img loading="lazy" src="images/facilities/Equipment/VR6000_1.png" class="thumb-img"></div>
-                    <div class="thumb-title">VR-6000</div>
-                    <div class="thumb-title">Wide-Area Optical Profiler</div>
-                </div>
-                <div class="gallery-item" onclick="openModal('VKX3000')">
-                    <div class="thumb-box"><img loading="lazy" src="images/facilities/Equipment/VKX3000_1.png" class="thumb-img"></div>
-                    <div class="thumb-title">VK-X3000</div>
-                    <div class="thumb-title">Laser Confocal Microscope</div>
-                </div>                  
-                <div class="gallery-item" onclick="openModal('UM22')">
-                    <div class="thumb-box"><img loading="lazy" src="images/facilities/Equipment/UM22_1.png" class="thumb-img"></div>
-                    <div class="thumb-title">UM22</div>
-                    <div class="thumb-title">easy-to-use microscope</div>                    
-                </div>                
-                <div class="gallery-item" onclick="openModal('Secotom60')">
-                    <div class="thumb-box"><img loading="lazy" src="images/facilities/Equipment/Secotom60_1.png" class="thumb-img"></div>
-                    <div class="thumb-title">Secotom-60</div>
-                    <div class="thumb-title">Cutting</div>                    
-                </div>
-                <div class="gallery-item" onclick="openModal('Labosystem')">
-                    <div class="thumb-box"><img loading="lazy" src="images/facilities/Equipment/Labosystem_1.png" class="thumb-img"></div>
-                    <div class="thumb-title">Labosystem</div>
-                    <div class="thumb-title">Grinding & Polishing</div>
-                </div>
-                <div class="gallery-item" onclick="openModal('Citopress5')">
-                    <div class="thumb-box"><img loading="lazy" src="images/facilities/Equipment/Citopress5_1.png" class="thumb-img"></div>
-                    <div class="thumb-title">Citopress-5</div>
-                    <div class="thumb-title">Hot Mounting</div>
-                </div>
-                <div class="gallery-item" onclick="openModal('TSAM300')">
-                    <div class="thumb-box"><img loading="lazy" src="images/facilities/Equipment/TSAM300_1.png" class="thumb-img"></div>
-                    <div class="thumb-title">TSAM-300</div>
-                    <div class="thumb-title">Scanning Acoustic Microscopy</div>
-                </div>
-
-                
-            </div>
-
-            <div class="category-header">Thermal Analysis</div>
-            <div class="gallery-grid">
-                <div class="gallery-item" onclick="openModal('FLIRE76')">
-                    <div class="thumb-box"><img loading="lazy" src="images/facilities/Equipment/FLIRE76_1.png" class="thumb-img"></div>
-                    <div class="thumb-title">FLIR-E76</div>
-                    <div class="thumb-title">IR Camera</div>                    
-                </div>
-                <div class="gallery-item" onclick="openModal('ImageIR8300')">
-                    <div class="thumb-box"><img loading="lazy" src="images/facilities/Equipment/ImageIR8300_1.png" class="thumb-img"></div>
-                    <div class="thumb-title">ImageIR 8300</div>
-                    <div class="thumb-title">High-Speed IR Camera</div>
-                </div>
-                <div class="gallery-item" onclick="openModal('PID')">
-                    <div class="thumb-box"><img loading="lazy" src="images/facilities/Equipment/PID_1.png" class="thumb-img"></div>
-                    <div class="thumb-title">Temperature Controller</div>
-                    <div class="thumb-title">PID Controller</div>                    
-                </div>
-            </div>
-            
-            
-            <div class="category-header">Transient-State Characterization</div>
-            <div class="gallery-grid">
-                <div class="gallery-item" onclick="openModal('oscilloscope')">
-                    <div class="thumb-box"><img loading="lazy" src="images/facilities/Equipment/Oscilloscope_1.png" class="thumb-img"></div>
-                    <div class="thumb-title">Oscilloscope</div>
-                </div>
-                <div class="gallery-item" onclick="openModal('function_generator')">
-                    <div class="thumb-box"><img loading="lazy" src="images/facilities/Equipment/FunctionGenerator_1.png" class="thumb-img"></div>
-                    <div class="thumb-title">Function Generator</div>
-                </div>
-                <div class="gallery-item" onclick="openModal('power_supply')">
-                    <div class="thumb-box"><img loading="lazy" src="images/facilities/Equipment/PowerSupply_1.png" class="thumb-img"></div>
-                    <div class="thumb-title">Power Supply</div>
-                </div>
-                <div class="gallery-item" onclick="openModal('Eload')">
-                    <div class="thumb-box"><img loading="lazy" src="images/facilities/Equipment/Eload_1.png" class="thumb-img"></div>
-                    <div class="thumb-title">Electrical load</div>
-                </div>      
-                <div class="gallery-item" onclick="openModal('WT1806R')">
-                    <div class="thumb-box"><img loading="lazy" src="images/facilities/Equipment/WT1806R_1.png" class="thumb-img"></div>
-                    <div class="thumb-title">WT1806R</div>
-                </div>
-                <div class="gallery-item" onclick="openModal('GP20')">
-                    <div class="thumb-box"><img loading="lazy" src="images/facilities/Equipment/GP20_1.png" class="thumb-img"></div>
-                    <div class="thumb-title">GP20</div>
-                </div>                                             
-                <div class="gallery-item" onclick="openModal('ticp')">
-                    <div class="thumb-box"><img loading="lazy" src="images/facilities/Equipment/TICP_1.png" class="thumb-img"></div>
-                    <div class="thumb-title">TICP</div>
-                </div>
-                <div class="gallery-item" onclick="openModal('tivp')">
-                    <div class="thumb-box"><img loading="lazy" src="images/facilities/Equipment/TIVP_1.png" class="thumb-img"></div>
-                    <div class="thumb-title">TIVP</div>
-                </div>
-                <div class="gallery-item" onclick="openModal('Currentprobe')">
-                    <div class="thumb-box"><img loading="lazy" src="images/facilities/Equipment/Currentprobe_1.png" class="thumb-img"></div>
-                    <div class="thumb-title">Current Probe</div>
-                </div>
-                <div class="gallery-item" onclick="openModal('Voltageprobe')">
-                    <div class="thumb-box"><img loading="lazy" src="images/facilities/Equipment/Voltageprobe_1.png" class="thumb-img"></div>
-                    <div class="thumb-title">Voltage Probe</div>
-                </div>                                                 
-            </div>
-
-            <div class="category-header">Test Platform</div>
-            <div class="gallery-grid">
-                <div class="gallery-item" onclick="openModal('DPT')">
-                    <div class="thumb-box"><img loading="lazy" src="images/facilities/Equipment/DPT_1.png" class="thumb-img"></div>
-                    <div class="thumb-title">Double Pulse Test Platform</div>
-                </div>
-                <div class="gallery-item" onclick="openModal('RR')">
-                    <div class="thumb-box"><img loading="lazy" src="images/facilities/Equipment/RR_1.png" class="thumb-img"></div>
-                    <div class="thumb-title">Reverse Recovery Test Platform</div>
-                </div>
-                <div class="gallery-item" onclick="openModal('UIS')">
-                    <div class="thumb-box"><img loading="lazy" src="images/facilities/Equipment/UIS_1.png" class="thumb-img"></div>
-                    <div class="thumb-title">Unclamped Inductive Switching Test Platform</div>
-                </div>
-                <div class="gallery-item" onclick="openModal('SC')">
-                    <div class="thumb-box"><img loading="lazy" src="images/facilities/Equipment/SC_1.png" class="thumb-img"></div>
-                    <div class="thumb-title">Short Circuit Test Platform</div>
-                </div>
-                <div class="gallery-item" onclick="openModal('IFSMS')">
-                    <div class="thumb-box"><img loading="lazy" src="images/facilities/Equipment/IFSMS_1.png" class="thumb-img"></div>
-                    <div class="thumb-title">IFSM Short Pulse Test Platform</div>
-                </div>
-                <div class="gallery-item" onclick="openModal('IFSML')">
-                    <div class="thumb-box"><img loading="lazy" src="images/facilities/Equipment/IFSML_1.png" class="thumb-img"></div>
-                    <div class="thumb-title">IFSM Long Pulse Test Platform</div>
-                </div>
-                <div class="gallery-item" onclick="openModal('IFSMIFRM')">
-                    <div class="thumb-box"><img loading="lazy" src="images/facilities/Equipment/IFSMIFRM_1.png" class="thumb-img"></div>
-                    <div class="thumb-title">IFSM IFRM Integrated Test Platform</div>
-                </div>
-                <div class="gallery-item" onclick="openModal('MT')">
-                    <div class="thumb-box"><img loading="lazy" src="images/facilities/Equipment/MT_1.png" class="thumb-img"></div>
-                    <div class="thumb-title">Module Switching Test Platform</div>
-                </div>
-                <div class="gallery-item" onclick="openModal('Lsigma')">
-                    <div class="thumb-box"><img loading="lazy" src="images/facilities/Equipment/Lsigma_1.png" class="thumb-img"></div>
-                    <div class="thumb-title">Stray Inductance Test Platform</div>
-                </div>
-                <div class="gallery-item" onclick="openModal('FBSOA')">
-                    <div class="thumb-box"><img loading="lazy" src="images/facilities/Equipment/FBSOA_1.png" class="thumb-img"></div>
-                    <div class="thumb-title">FBSOA Test Platform</div>
-                </div>
-            </div>
-
-
-            <div class="category-header">Reliability Test - Electrical</div>
-            <div class="gallery-grid">
-                <div class="gallery-item" onclick="openModal('PCT')">
-                    <div class="thumb-box"><img loading="lazy" src="images/facilities/Equipment/PCT_1.png" class="thumb-img"></div>
-                    <div class="thumb-title">PCT</div>
-                </div>
-                <div class="gallery-item" onclick="openModal('HTRB')">
-                    <div class="thumb-box"><img loading="lazy" src="images/facilities/Equipment/HTRB_1.png" class="thumb-img"></div>
-                    <div class="thumb-title">HTRB</div>
-                </div>
-                <div class="gallery-item" onclick="openModal('HTGB')">
-                    <div class="thumb-box"><img loading="lazy" src="images/facilities/Equipment/HTGB_1.png" class="thumb-img"></div>
-                    <div class="thumb-title">HTGB</div>
-                </div>
-                <div class="gallery-item" onclick="openModal('H3TRB')">
-                    <div class="thumb-box"><img loading="lazy" src="images/facilities/Equipment/H3TRB_1.png" class="thumb-img"></div>
-                    <div class="thumb-title">H3TRB</div>
-                </div>
-                <div class="gallery-item" onclick="openModal('DH3TRB')">
-                    <div class="thumb-box"><img loading="lazy" src="images/facilities/Equipment/DH3TRB_1.png" class="thumb-img"></div>
-                    <div class="thumb-title">DH3TRB</div>
-                </div>     
-                <div class="gallery-item" onclick="openModal('DRB')">
-                    <div class="thumb-box"><img loading="lazy" src="images/facilities/Equipment/DRB_1.png" class="thumb-img"></div>
-                    <div class="thumb-title">DRB</div>
-                </div>                                      
-                <div class="gallery-item" onclick="openModal('DGS')">
-                    <div class="thumb-box"><img loading="lazy" src="images/facilities/Equipment/DGS_1.png" class="thumb-img"></div>
-                    <div class="thumb-title">DGS</div>
-                </div>        
-                <div class="gallery-item" onclick="openModal('IOL')">
-                    <div class="thumb-box"><img loading="lazy" src="images/facilities/Equipment/IOL_1.png" class="thumb-img"></div>
-                    <div class="thumb-title">IOL</div>
-                </div>                           
-            </div>
-
-            <div class="category-header">Reliability Test - Environmental</div>
-            <div class="gallery-grid">
-                <div class="gallery-item" onclick="openModal('AirHAST')">
-                    <div class="thumb-box"><img loading="lazy" src="images/facilities/Equipment/AirHAST_1.png" class="thumb-img"></div>
-                    <div class="thumb-title">HAST</div>
-                </div>
-                <div class="gallery-item" onclick="openModal('ThermalShock')">
-                    <div class="thumb-box"><img loading="lazy" src="images/facilities/Equipment/ThermalShockTester_1.png" class="thumb-img"></div>
-                    <div class="thumb-title">Thermal Shock Tester</div>
-                </div>
-                <div class="gallery-item" onclick="openModal('ConstTemp')">
-                    <div class="thumb-box"><img loading="lazy" src="images/facilities/Equipment/ConstTempTester_1.png" class="thumb-img"></div>
-                    <div class="thumb-title">Const Temp Tester</div>
-                </div>
-                <div class="gallery-item" onclick="openModal('ConstHumidityTemp')">
-                    <div class="thumb-box"><img loading="lazy" src="images/facilities/Equipment/ConstHumidityTempTester_1.png" class="thumb-img"></div>
-                    <div class="thumb-title">Const Temp & Humidity Tester</div>
-                </div>
-            </div>
-
-            <div class="category-header">Software</div>
-            <div class="gallery-grid">
-                <div class="gallery-item" onclick="openModal('tcad')">
-                    <div class="thumb-box"><img loading="lazy" src="images/facilities/Equipment/TCAD_1.png" class="thumb-img"></div>
-                    <div class="thumb-title">TCAD</div>
-                </div>
-                <div class="gallery-item" onclick="openModal('pspice')">
-                    <div class="thumb-box"><img loading="lazy" src="images/facilities/Equipment/PSPICE_1.png" class="thumb-img"></div>
-                    <div class="thumb-title">PSPICE</div>
-                </div>
-                <div class="gallery-item" onclick="openModal('origin')">
-                    <div class="thumb-box"><img loading="lazy" src="images/facilities/Equipment/Origin_1.png" class="thumb-img"></div>
-                    <div class="thumb-title">Origin</div>
-                </div>
-                <div class="gallery-item" onclick="openModal('LTSpice')">
-                    <div class="thumb-box"><img loading="lazy" src="images/facilities/Equipment/LTSpice_1.png" class="thumb-img"></div>
-                    <div class="thumb-title">LTSPICE</div>
-                </div>
-               <div class="gallery-item" onclick="openModal('Kicad')">
-                    <div class="thumb-box"><img loading="lazy" src="images/facilities/Equipment/Kicad_1.png" class="thumb-img"></div>
-                    <div class="thumb-title">Kicad</div>
-                </div>
-                <div class="gallery-item" onclick="openModal('Ansys')">
-                    <div class="thumb-box"><img loading="lazy" src="images/facilities/Equipment/Ansys_1.png" class="thumb-img"></div>
-                    <div class="thumb-title">Ansys</div>
-                </div>
-            </div>
-
-        </section>
-
+<body class="p-facilities">
+<a class="skip" href="#main">본문 바로가기</a>
+<header class="site-head">
+  <div class="head-in wrap">
+    <div class="brand"><a href="index.html"><img src="images/common/UHPS_Logo.png" width="670" height="102" alt="UHPS Ultra High Power Semiconductor"></a><a href="https://www.kentech.ac.kr/main.do" target="_blank" rel="noopener"><img src="images/common/KENTECH_Logo.png" width="2059" height="238" alt="KENTECH"></a></div>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+    <nav class="site-nav" id="site-nav" aria-label="주 메뉴">
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="members.html">Members</a>
+          <ul><li><a href="members.html#supervisor">Supervisor</a></li><li><a href="members.html#researcher">Researcher</a></li><li><a href="members.html#alumni">Alumni</a></li></ul>
+        </li>
+        <li><a href="research.html">Research</a>
+          <ul><li><a href="research.html#device-design">Advanced Power Device Design</a></li><li><a href="research.html#characterization">Comprehensive Device Characterization</a></li><li><a href="research.html#reliability">Module, System &amp; Reliability</a></li></ul>
+        </li>
+        <li><a href="publication.html">Publication</a></li>
+        <li><a href="facilities.html" aria-current="page">Facilities</a>
+          <ul><li><a href="facilities.html#office">Office</a></li><li><a href="facilities.html#equipment">Equipment</a></li></ul>
+        </li>
+        <li><a href="education.html">Education</a></li>
+        <li><a href="gallery.html">Gallery</a></li>
+        <li><a href="notice.html">Notice</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<div class="page-head">
+  <div class="wrap">
+    <h1>Facilities</h1>
+    <nav class="jump" aria-label="이 페이지 목차"><a href="#office">Office</a><a href="#equipment">Equipment</a></nav>
+  </div>
+</div>
+<section class="sec" id="office">
+  <div class="wrap sec-in">
+    <h2 class="sec-t">Office</h2>
+    <div class="sec-b">
+<div class="grp">
+<h3 class="grp-t">Student Office</h3>
+<ul class="items photo">
+  <li><button class="item" type="button" data-src="images/facilities/Office/StudentOffice1" data-count="4" data-ext="png"><span class="ph"><img src="images/facilities/Office/StudentOffice1_1.png" alt="" loading="lazy"></span><span class="tt">Student Office</span><span class="ts">(2024~)</span></button></li>
+  <li><button class="item" type="button" data-src="images/facilities/Office/StudentOffice2" data-count="3" data-ext="png"><span class="ph"><img src="images/facilities/Office/StudentOffice2_1.png" alt="" loading="lazy"></span><span class="tt">Student Office</span><span class="ts">(2022~2023)</span></button></li>
+</ul>
+</div>
+<div class="grp">
+<h3 class="grp-t">UHPS Laboratory</h3>
+<ul class="items photo">
+  <li><button class="item" type="button" data-src="images/facilities/Office/Laboratory1" data-count="6" data-ext="png"><span class="ph"><img src="images/facilities/Office/Laboratory1_1.png" alt="" loading="lazy"></span><span class="tt">UHPS Laboratory</span><span class="ts">(2026~)</span></button></li>
+  <li><button class="item" type="button" data-src="images/facilities/Office/Laboratory2" data-count="7" data-ext="png"><span class="ph"><img src="images/facilities/Office/Laboratory2_1.png" alt="" loading="lazy"></span><span class="tt">UHPS Laboratory</span><span class="ts">(2023~2025)</span></button></li>
+</ul>
+</div>
+<div class="grp">
+<h3 class="grp-t">University</h3>
+<ul class="items photo">
+  <li><button class="item" type="button" data-src="images/facilities/Office/KENTECH1" data-count="6" data-ext="png"><span class="ph"><img src="images/facilities/Office/KENTECH1_1.png" alt="" loading="lazy"></span><span class="tt">KENTECH</span><span class="ts">(developing)</span></button></li>
+</ul>
+</div>
     </div>
-
-    <div id="imageModal" class="modal">
-        <span class="close-btn" onclick="closeModal()">&times;</span>
-        <a class="nav-btn prev-btn" onclick="changeImage(-1)">&#10094;</a>
-        <div class="modal-content-wrapper">
-            <img id="modalImg" class="modal-img" src="" alt="Full Image">
-        </div>
-        <div id="modalCaption" class="modal-caption">Caption Text</div>
-        <a class="nav-btn next-btn" onclick="changeImage(1)">&#10095;</a>
+  </div>
+</section>
+<section class="sec" id="equipment">
+  <div class="wrap sec-in">
+    <h2 class="sec-t">Equipment</h2>
+    <div class="sec-b">
+<nav class="jump cats" aria-label="장비 분류"><a href="#steady-state-characterization">Steady-State Characterization</a><a href="#electrical-analysis">Electrical Analysis</a><a href="#physical-analysis">Physical Analysis</a><a href="#thermal-analysis">Thermal Analysis</a><a href="#transient-state-characterization">Transient-State Characterization</a><a href="#test-platform">Test Platform</a><a href="#reliability-test-electrical">Reliability Test - Electrical</a><a href="#reliability-test-environmental">Reliability Test - Environmental</a><a href="#software">Software</a></nav>
+<label class="vh" for="find">장비 검색</label><input class="find" id="find" type="search" placeholder="장비 이름 또는 종류 검색">
+<p class="none" hidden>일치하는 장비가 없습니다.</p>
+<div class="grp" id="steady-state-characterization">
+<h3 class="grp-t">Steady-State Characterization</h3>
+<ul class="items">
+  <li><button class="item" type="button" data-src="images/facilities/Equipment/B1505" data-count="2" data-ext="png"><span class="ph"><img src="images/facilities/Equipment/B1505_1.png" alt="" loading="lazy"></span><span class="tt">Power Device Analyzer</span><span class="ts">B1505</span></button></li>
+  <li><button class="item" type="button" data-src="images/facilities/Equipment/B1506" data-count="2" data-ext="png"><span class="ph"><img src="images/facilities/Equipment/B1506_1.png" alt="" loading="lazy"></span><span class="tt">Power Device Analyzer</span><span class="ts">B1506</span></button></li>
+  <li><button class="item" type="button" data-src="images/facilities/Equipment/B1500" data-count="2" data-ext="png"><span class="ph"><img src="images/facilities/Equipment/B1500_1.png" alt="" loading="lazy"></span><span class="tt">Semiconductor Device Analyzer</span><span class="ts">B1500</span></button></li>
+  <li><button class="item" type="button" data-src="images/facilities/Equipment/IPtest" data-count="2" data-ext="png"><span class="ph"><img src="images/facilities/Equipment/IPtest_1.png" alt="" loading="lazy"></span><span class="tt">Power Device Tester</span><span class="ts">IPTEST 775-618-00-M2, DS5 QUASAR-M2</span></button></li>
+  <li><button class="item" type="button" data-src="images/facilities/Equipment/BasicProbestation" data-count="2" data-ext="png"><span class="ph"><img src="images/facilities/Equipment/BasicProbestation_1.png" alt="" loading="lazy"></span><span class="tt">Probestation</span><span class="ts">Basic Probestation</span></button></li>
+  <li><button class="item" type="button" data-src="images/facilities/Equipment/20kVProbestation" data-count="3" data-ext="png"><span class="ph"><img src="images/facilities/Equipment/20kVProbestation_1.png" alt="" loading="lazy"></span><span class="tt">HV Probestation</span><span class="ts">MST-8500C Customized</span></button></li>
+  <li><button class="item" type="button" data-src="images/facilities/Equipment/AutoProbestation" data-count="2" data-ext="png"><span class="ph"><img src="images/facilities/Equipment/AutoProbestation_1.png" alt="" loading="lazy"></span><span class="tt">Auto Probestation</span><span class="ts">MST-12000C</span></button></li>
+  <li><button class="item" type="button" data-src="images/facilities/Equipment/CryogenicChamberProbestation" data-count="2" data-ext="png"><span class="ph"><img src="images/facilities/Equipment/CryogenicChamberProbestation_1.png" alt="" loading="lazy"></span><span class="tt">Cryogenic Probestation</span><span class="ts">He-4K Probestation</span></button></li>
+  <li><button class="item" type="button" data-src="images/facilities/Equipment/LN2Probestation" data-count="2" data-ext="png"><span class="ph"><img src="images/facilities/Equipment/LN2Probestation_1.png" alt="" loading="lazy"></span><span class="tt">Cryogenic Probestation</span><span class="ts">LN2-77K Probestation</span></button></li>
+  <li><button class="item" type="button" data-src="images/facilities/Equipment/370B" data-count="2" data-ext="png"><span class="ph"><img src="images/facilities/Equipment/370B_1.png" alt="" loading="lazy"></span><span class="tt">Curve Tracer</span><span class="ts">370B</span></button></li>
+  <li><button class="item" type="button" data-src="images/facilities/Equipment/371A" data-count="2" data-ext="png"><span class="ph"><img src="images/facilities/Equipment/371A_1.png" alt="" loading="lazy"></span><span class="tt">Curve Tracer</span><span class="ts">371A</span></button></li>
+  <li><button class="item" type="button" data-src="images/facilities/Equipment/CS5400" data-count="2" data-ext="png"><span class="ph"><img src="images/facilities/Equipment/CS5400_1.png" alt="" loading="lazy"></span><span class="tt">Curve Tracer</span><span class="ts">CS-5400</span></button></li>
+</ul>
+</div>
+<div class="grp" id="electrical-analysis">
+<h3 class="grp-t">Electrical Analysis</h3>
+<ul class="items">
+  <li><button class="item" type="button" data-src="images/facilities/Equipment/E4980" data-count="2" data-ext="png"><span class="ph"><img src="images/facilities/Equipment/E4980_1.png" alt="" loading="lazy"></span><span class="tt">LCR Meter</span><span class="ts">E4980</span></button></li>
+  <li><button class="item" type="button" data-src="images/facilities/Equipment/E4990" data-count="2" data-ext="png"><span class="ph"><img src="images/facilities/Equipment/E4990_1.png" alt="" loading="lazy"></span><span class="tt">Impedance Analyzer</span><span class="ts">E4990</span></button></li>
+  <li><button class="item" type="button" data-src="images/facilities/Equipment/E4991" data-count="2" data-ext="png"><span class="ph"><img src="images/facilities/Equipment/E4991_1.png" alt="" loading="lazy"></span><span class="tt">RF Impedance Analyzer</span><span class="ts">E4991</span></button></li>
+  <li><button class="item" type="button" data-src="images/facilities/Equipment/N9322C" data-count="2" data-ext="png"><span class="ph"><img src="images/facilities/Equipment/N9322C_1.png" alt="" loading="lazy"></span><span class="tt">Spectrum Analyzer</span><span class="ts">N9322C</span></button></li>
+  <li><button class="item" type="button" data-src="images/facilities/Equipment/FPL1003" data-count="2" data-ext="png"><span class="ph"><img src="images/facilities/Equipment/FPL1003_1.png" alt="" loading="lazy"></span><span class="tt">Spectrum Analyzer</span><span class="ts">FPL1003</span></button></li>
+  <li><button class="item" type="button" data-src="images/facilities/Equipment/34461A" data-count="2" data-ext="png"><span class="ph"><img src="images/facilities/Equipment/34461A_1.png" alt="" loading="lazy"></span><span class="tt">Digital Multimeter</span><span class="ts">34461A</span></button></li>
+  <li><button class="item" type="button" data-src="images/facilities/Equipment/4kHall" data-count="2" data-ext="png"><span class="ph"><img src="images/facilities/Equipment/4kHall_1.png" alt="" loading="lazy"></span><span class="tt">Hall Mobility</span><span class="ts">4k Hall System</span></button></li>
+</ul>
+</div>
+<div class="grp" id="physical-analysis">
+<h3 class="grp-t">Physical Analysis</h3>
+<ul class="items">
+  <li><button class="item" type="button" data-src="images/facilities/Equipment/VHXX1" data-count="2" data-ext="png"><span class="ph"><img src="images/facilities/Equipment/VHXX1_1.png" alt="" loading="lazy"></span><span class="tt">Digital Microscope</span><span class="ts">VHX-X1</span></button></li>
+  <li><button class="item" type="button" data-src="images/facilities/Equipment/VR6000" data-count="2" data-ext="png"><span class="ph"><img src="images/facilities/Equipment/VR6000_1.png" alt="" loading="lazy"></span><span class="tt">Wide-Area Optical Profiler</span><span class="ts">VR-6000</span></button></li>
+  <li><button class="item" type="button" data-src="images/facilities/Equipment/VKX3000" data-count="2" data-ext="png"><span class="ph"><img src="images/facilities/Equipment/VKX3000_1.png" alt="" loading="lazy"></span><span class="tt">Laser Confocal Microscope</span><span class="ts">VK-X3000</span></button></li>
+  <li><button class="item" type="button" data-src="images/facilities/Equipment/UM22" data-count="2" data-ext="png"><span class="ph"><img src="images/facilities/Equipment/UM22_1.png" alt="" loading="lazy"></span><span class="tt">Easy-to-use Microscope</span><span class="ts">UM22</span></button></li>
+  <li><button class="item" type="button" data-src="images/facilities/Equipment/Secotom60" data-count="2" data-ext="png"><span class="ph"><img src="images/facilities/Equipment/Secotom60_1.png" alt="" loading="lazy"></span><span class="tt">Cutting</span><span class="ts">Secotom-60</span></button></li>
+  <li><button class="item" type="button" data-src="images/facilities/Equipment/Labosystem" data-count="2" data-ext="png"><span class="ph"><img src="images/facilities/Equipment/Labosystem_1.png" alt="" loading="lazy"></span><span class="tt">Grinding &amp; Polishing</span><span class="ts">Labosystem</span></button></li>
+  <li><button class="item" type="button" data-src="images/facilities/Equipment/Citopress5" data-count="2" data-ext="png"><span class="ph"><img src="images/facilities/Equipment/Citopress5_1.png" alt="" loading="lazy"></span><span class="tt">Hot Mounting</span><span class="ts">Citopress-5</span></button></li>
+  <li><button class="item" type="button" data-src="images/facilities/Equipment/TSAM300" data-count="2" data-ext="png"><span class="ph"><img src="images/facilities/Equipment/TSAM300_1.png" alt="" loading="lazy"></span><span class="tt">Scanning Acoustic Microscopy</span><span class="ts">TSAM-300</span></button></li>
+</ul>
+</div>
+<div class="grp" id="thermal-analysis">
+<h3 class="grp-t">Thermal Analysis</h3>
+<ul class="items">
+  <li><button class="item" type="button" data-src="images/facilities/Equipment/FLIRE76" data-count="2" data-ext="png"><span class="ph"><img src="images/facilities/Equipment/FLIRE76_1.png" alt="" loading="lazy"></span><span class="tt">IR Camera</span><span class="ts">FLIR-E76</span></button></li>
+  <li><button class="item" type="button" data-src="images/facilities/Equipment/ImageIR8300" data-count="2" data-ext="png"><span class="ph"><img src="images/facilities/Equipment/ImageIR8300_1.png" alt="" loading="lazy"></span><span class="tt">High-Speed IR Camera</span><span class="ts">ImageIR 8300</span></button></li>
+  <li><button class="item" type="button" data-src="images/facilities/Equipment/PID" data-count="2" data-ext="png"><span class="ph"><img src="images/facilities/Equipment/PID_1.png" alt="" loading="lazy"></span><span class="tt">Temperature Controller</span><span class="ts">PID Controller</span></button></li>
+</ul>
+</div>
+<div class="grp" id="transient-state-characterization">
+<h3 class="grp-t">Transient-State Characterization</h3>
+<ul class="items">
+  <li><button class="item" type="button" data-src="images/facilities/Equipment/Oscilloscope" data-count="2" data-ext="png"><span class="ph"><img src="images/facilities/Equipment/Oscilloscope_1.png" alt="" loading="lazy"></span><span class="tt">Oscilloscope</span><span class="ts">MSO054B, MSO058B</span></button></li>
+  <li><button class="item" type="button" data-src="images/facilities/Equipment/FunctionGenerator" data-count="2" data-ext="png"><span class="ph"><img src="images/facilities/Equipment/FunctionGenerator_1.png" alt="" loading="lazy"></span><span class="tt">Function Generator</span><span class="ts">AFG31000</span></button></li>
+  <li><button class="item" type="button" data-src="images/facilities/Equipment/PowerSupply" data-count="2" data-ext="png"><span class="ph"><img src="images/facilities/Equipment/PowerSupply_1.png" alt="" loading="lazy"></span><span class="tt">Power Supply</span><span class="ts">HP71500, EJ-2R100, TS3000, TS5000, E3649A</span></button></li>
+  <li><button class="item" type="button" data-src="images/facilities/Equipment/Eload" data-count="2" data-ext="png"><span class="ph"><img src="images/facilities/Equipment/Eload_1.png" alt="" loading="lazy"></span><span class="tt">Electronic Load</span><span class="ts">PEL-5000G</span></button></li>
+  <li><button class="item" type="button" data-src="images/facilities/Equipment/WT1806R" data-count="2" data-ext="png"><span class="ph"><img src="images/facilities/Equipment/WT1806R_1.png" alt="" loading="lazy"></span><span class="tt">Power Meter</span><span class="ts">WT1806R</span></button></li>
+  <li><button class="item" type="button" data-src="images/facilities/Equipment/GP20" data-count="2" data-ext="png"><span class="ph"><img src="images/facilities/Equipment/GP20_1.png" alt="" loading="lazy"></span><span class="tt">Digital Data Recorder</span><span class="ts">GP20</span></button></li>
+  <li><button class="item" type="button" data-src="images/facilities/Equipment/TICP" data-count="2" data-ext="png"><span class="ph"><img src="images/facilities/Equipment/TICP_1.png" alt="" loading="lazy"></span><span class="tt">Isolated Current Probe</span><span class="ts">IsoVu-TICP</span></button></li>
+  <li><button class="item" type="button" data-src="images/facilities/Equipment/TIVP" data-count="2" data-ext="png"><span class="ph"><img src="images/facilities/Equipment/TIVP_1.png" alt="" loading="lazy"></span><span class="tt">Isolated Voltage Probe</span><span class="ts">IsoVu-TIVP</span></button></li>
+  <li><button class="item" type="button" data-src="images/facilities/Equipment/Currentprobe" data-names="TCP303, TCP312, TRCP0600, TRCP3000, Pearson|SDN, SSDN" data-count="2" data-ext="png"><span class="ph"><img src="images/facilities/Equipment/Currentprobe_1.png" alt="" loading="lazy"></span><span class="tt">Current Probe</span><span class="ts">TCP303, TCP312, TRCP0600, TRCP3000, SDN, SSDN, Pearson, etc.</span></button></li>
+  <li><button class="item" type="button" data-src="images/facilities/Equipment/Voltageprobe" data-count="2" data-ext="png"><span class="ph"><img src="images/facilities/Equipment/Voltageprobe_1.png" alt="" loading="lazy"></span><span class="tt">Voltage Probe</span><span class="ts">THDP0100/0200, TDP1000/0500, <span style="white-space:nowrap">PHV 661-L-RO</span>, etc.</span></button></li>
+</ul>
+</div>
+<div class="grp" id="test-platform">
+<h3 class="grp-t">Test Platform</h3>
+<ul class="items">
+  <li><button class="item" type="button" data-src="images/facilities/Equipment/DPT" data-count="2" data-ext="png"><span class="ph"><img src="images/facilities/Equipment/DPT_1.png" alt="" loading="lazy"></span><span class="tt">Double Pulse Test Platform</span></button></li>
+  <li><button class="item" type="button" data-src="images/facilities/Equipment/RR" data-count="2" data-ext="png"><span class="ph"><img src="images/facilities/Equipment/RR_1.png" alt="" loading="lazy"></span><span class="tt">Reverse Recovery Test Platform</span></button></li>
+  <li><button class="item" type="button" data-src="images/facilities/Equipment/UIS" data-count="2" data-ext="png"><span class="ph"><img src="images/facilities/Equipment/UIS_1.png" alt="" loading="lazy"></span><span class="tt">Unclamped Inductive Switching Test Platform</span></button></li>
+  <li><button class="item" type="button" data-src="images/facilities/Equipment/SC" data-count="2" data-ext="png"><span class="ph"><img src="images/facilities/Equipment/SC_1.png" alt="" loading="lazy"></span><span class="tt">Short Circuit Test Platform</span></button></li>
+  <li><button class="item" type="button" data-src="images/facilities/Equipment/IFSMS" data-count="2" data-ext="png"><span class="ph"><img src="images/facilities/Equipment/IFSMS_1.png" alt="" loading="lazy"></span><span class="tt">IFSM Short Pulse Test Platform</span></button></li>
+  <li><button class="item" type="button" data-src="images/facilities/Equipment/IFSML" data-count="2" data-ext="png"><span class="ph"><img src="images/facilities/Equipment/IFSML_1.png" alt="" loading="lazy"></span><span class="tt">IFSM Long Pulse Test Platform</span></button></li>
+  <li><button class="item" type="button" data-src="images/facilities/Equipment/IFSMIFRM" data-count="2" data-ext="png"><span class="ph"><img src="images/facilities/Equipment/IFSMIFRM_1.png" alt="" loading="lazy"></span><span class="tt">IFSM IFRM Integrated Test Platform</span></button></li>
+  <li><button class="item" type="button" data-src="images/facilities/Equipment/MT" data-count="2" data-ext="png"><span class="ph"><img src="images/facilities/Equipment/MT_1.png" alt="" loading="lazy"></span><span class="tt">Module Switching Test Platform</span></button></li>
+  <li><button class="item" type="button" data-src="images/facilities/Equipment/Lsigma" data-count="2" data-ext="png"><span class="ph"><img src="images/facilities/Equipment/Lsigma_1.png" alt="" loading="lazy"></span><span class="tt">Stray Inductance Test Platform</span></button></li>
+  <li><button class="item" type="button" data-src="images/facilities/Equipment/FBSOA" data-count="2" data-ext="png"><span class="ph"><img src="images/facilities/Equipment/FBSOA_1.png" alt="" loading="lazy"></span><span class="tt">FBSOA Test Platform</span></button></li>
+</ul>
+</div>
+<div class="grp" id="reliability-test-electrical">
+<h3 class="grp-t">Reliability Test - Electrical</h3>
+<ul class="items">
+  <li><button class="item" type="button" data-src="images/facilities/Equipment/PCT" data-count="2" data-ext="png"><span class="ph"><img src="images/facilities/Equipment/PCT_1.png" alt="" loading="lazy"></span><span class="tt">Power Cycling Tester</span><span class="ts">Siemens 1800A 12C / 2400A 16C</span></button></li>
+  <li><button class="item" type="button" data-src="images/facilities/Equipment/HTRB" data-count="2" data-ext="png"><span class="ph"><img src="images/facilities/Equipment/HTRB_1.png" alt="" loading="lazy"></span><span class="tt">HTRB</span><span class="ts">NI - High Temperature Reverse Bias Tester</span></button></li>
+  <li><button class="item" type="button" data-src="images/facilities/Equipment/HTGB" data-count="2" data-ext="png"><span class="ph"><img src="images/facilities/Equipment/HTGB_1.png" alt="" loading="lazy"></span><span class="tt">HTGB</span><span class="ts">NI - High Temperature Gate Bias Tester</span></button></li>
+  <li><button class="item" type="button" data-src="images/facilities/Equipment/H3TRB" data-count="2" data-ext="png"><span class="ph"><img src="images/facilities/Equipment/H3TRB_1.png" alt="" loading="lazy"></span><span class="tt">H3TRB</span><span class="ts">NI - High Humidity-Temperature Reverse Bias Tester</span></button></li>
+  <li><button class="item" type="button" data-src="images/facilities/Equipment/DH3TRB" data-count="2" data-ext="png"><span class="ph"><img src="images/facilities/Equipment/DH3TRB_1.png" alt="" loading="lazy"></span><span class="tt">DH3TRB</span><span class="ts">NI - Dynamic H3TRB</span></button></li>
+  <li><button class="item" type="button" data-src="images/facilities/Equipment/DRB" data-count="2" data-ext="png"><span class="ph"><img src="images/facilities/Equipment/DRB_1.png" alt="" loading="lazy"></span><span class="tt">DRB</span><span class="ts">NI - Dynamic Reverse Bias Tester</span></button></li>
+  <li><button class="item" type="button" data-src="images/facilities/Equipment/DGS" data-count="2" data-ext="png"><span class="ph"><img src="images/facilities/Equipment/DGS_1.png" alt="" loading="lazy"></span><span class="tt">DGS</span><span class="ts">NI - Dynamic Gate Stress Tester</span></button></li>
+  <li><button class="item" type="button" data-src="images/facilities/Equipment/IOL" data-count="2" data-ext="png"><span class="ph"><img src="images/facilities/Equipment/IOL_1.png" alt="" loading="lazy"></span><span class="tt">IOL</span><span class="ts">NI - Intermittent Operating Life Tester</span></button></li>
+</ul>
+</div>
+<div class="grp" id="reliability-test-environmental">
+<h3 class="grp-t">Reliability Test - Environmental</h3>
+<ul class="items">
+  <li><button class="item" type="button" data-src="images/facilities/Equipment/AirHAST" data-count="2" data-ext="png"><span class="ph"><img src="images/facilities/Equipment/AirHAST_1.png" alt="" loading="lazy"></span><span class="tt">HAST</span><span class="ts">Air HAST-450</span></button></li>
+  <li><button class="item" type="button" data-src="images/facilities/Equipment/ThermalShockTester" data-count="2" data-ext="png"><span class="ph"><img src="images/facilities/Equipment/ThermalShockTester_1.png" alt="" loading="lazy"></span><span class="tt">Thermal Shock Tester</span><span class="ts">SJ-TST3-2ZRA</span></button></li>
+  <li><button class="item" type="button" data-src="images/facilities/Equipment/ConstTempTester" data-count="2" data-ext="png"><span class="ph"><img src="images/facilities/Equipment/ConstTempTester_1.png" alt="" loading="lazy"></span><span class="tt">Const Temp Tester</span><span class="ts">SJ-CTC4</span></button></li>
+  <li><button class="item" type="button" data-src="images/facilities/Equipment/ConstHumidityTempTester" data-count="2" data-ext="png"><span class="ph"><img src="images/facilities/Equipment/ConstHumidityTempTester_1.png" alt="" loading="lazy"></span><span class="tt">Const Temp &amp; Humidity Tester</span><span class="ts">SJ-503HX</span></button></li>
+</ul>
+</div>
+<div class="grp" id="software">
+<h3 class="grp-t">Software</h3>
+<ul class="items">
+  <li><button class="item" type="button" data-src="images/facilities/Equipment/TCAD" data-count="2" data-ext="png"><span class="ph"><img src="images/facilities/Equipment/TCAD_1.png" alt="" loading="lazy"></span><span class="tt">TCAD</span></button></li>
+  <li><button class="item" type="button" data-src="images/facilities/Equipment/PSPICE" data-count="2" data-ext="png"><span class="ph"><img src="images/facilities/Equipment/PSPICE_1.png" alt="" loading="lazy"></span><span class="tt">PSPICE</span></button></li>
+  <li><button class="item" type="button" data-src="images/facilities/Equipment/Origin" data-count="2" data-ext="png"><span class="ph"><img src="images/facilities/Equipment/Origin_1.png" alt="" loading="lazy"></span><span class="tt">Origin</span></button></li>
+  <li><button class="item" type="button" data-src="images/facilities/Equipment/LTSpice" data-count="2" data-ext="png"><span class="ph"><img src="images/facilities/Equipment/LTSpice_1.png" alt="" loading="lazy"></span><span class="tt">LTSPICE</span></button></li>
+  <li><button class="item" type="button" data-src="images/facilities/Equipment/Kicad" data-count="2" data-ext="png"><span class="ph"><img src="images/facilities/Equipment/Kicad_1.png" alt="" loading="lazy"></span><span class="tt">Kicad</span></button></li>
+  <li><button class="item" type="button" data-src="images/facilities/Equipment/Ansys" data-count="2" data-ext="png"><span class="ph"><img src="images/facilities/Equipment/Ansys_1.png" alt="" loading="lazy"></span><span class="tt">Ansys</span></button></li>
+</ul>
+</div>
     </div>
+  </div>
+</section>
 
-    <footer>
-        <div class="footer-inner">
-            <div class="footer-contact">
-                <span class="contact-label">CONTACT NUMBER</span> 
-                <span>|</span> 
-                <span>TEL. +82-10-6495-2566</span> <span>|</span>
-                <span>E-mail. h.kang@kentech.ac.kr</span>
-            </div>
-            <hr class="footer-line">
-            <div class="footer-info">
-                <span>UHPS</span> <span>|</span>
-                <span>Prof : Hyemin Kang</span> <span>|</span>
-                <span>Address : 21 KENTECH-gil, Naju-si, Jeollanam-do, 58330, Republic of Korea (ZIP: 58330)</span>
-                <br>
-                <span style="font-size: 13px; color: #999; margin-top: 10px; display: block;">COPYRIGHTⓒ UHPS All rights reserved.</span>
-            </div>
-        </div>
-    </footer>
-
-    <script>
-        // 5장씩 자동 생성 함수
-        function generateItems(basePath, titleBase, count) {
-            let items = [];
-            for (let i = 1; i <= count; i++) {
-                items.push({ src: basePath + '_' + i + '.png', title: titleBase + ' ' + i });
-            }
-            return items;
-        }
-
-        const galleryData = {
-            // --- OFFICE ---
-            'student_office1': generateItems('images/facilities/Office/StudentOffice1', 'Student Office', 4),
-            'student_office2': generateItems('images/facilities/Office/StudentOffice2', 'Student Office (past)', 3),
-            'Laboratory1': generateItems('images/facilities/Office/Laboratory1', 'UHPS Laboratory', 6),
-            'Laboratory2': generateItems('images/facilities/Office/Laboratory2', 'UHPS Laboratory (past)', 7),
-            'kentech1': generateItems('images/facilities/Office/KENTECH1', 'KENTECH', 6),
-
-            // --- EQUIPMENT ---
-            // --- Steady-state Characterization ---
-            'b1505': generateItems('images/facilities/Equipment/B1505', 'B1505', 2),
-            'b1506': generateItems('images/facilities/Equipment/B1506', 'B1506', 2),
-            'b1500': generateItems('images/facilities/Equipment/B1500', 'B1500', 2),
-            'iptest': generateItems('images/facilities/Equipment/IPtest', 'IP test', 2),
-            'basic_probestation': generateItems('images/facilities/Equipment/BasicProbestation', 'Probestation', 2),
-            '20kv_probestation': generateItems('images/facilities/Equipment/20kVProbestation', '20kV Probestation', 3),
-            'auto_probestation': generateItems('images/facilities/Equipment/AutoProbestation', 'Auto Probestation', 2),
-            'CryogenicChamberProbestation': generateItems('images/facilities/Equipment/CryogenicChamberProbestation', 'He-4K Probestation', 2),
-            'LN2Probestation': generateItems('images/facilities/Equipment/LN2Probestation', 'LN2-77K Probestation', 2),
-            '371a': generateItems('images/facilities/Equipment/371A', '371A', 2),
-            '370b': generateItems('images/facilities/Equipment/370B', '370B', 2),
-            'CS5400': generateItems('images/facilities/Equipment/CS5400', 'CS-5400', 2),
-            // --- Electrical Analysis ---
-            'e4980': generateItems('images/facilities/Equipment/E4980', 'E4980', 2),
-            'e4990': generateItems('images/facilities/Equipment/E4990', 'E4990', 2),
-            'e4991': generateItems('images/facilities/Equipment/E4991', 'E4991', 2),
-            'N9322C': generateItems('images/facilities/Equipment/N9322C', 'N9322', 2),
-            'FPL1003': generateItems('images/facilities/Equipment/FPL1003', 'FPL1003', 2),            
-            '34461A': generateItems('images/facilities/Equipment/34461A', '34461A', 2),     
-            '4kHall': generateItems('images/facilities/Equipment/4kHall', '4k Hall Meaurement', 2),     
-                   
-            // --- Physical Analysis ---
-            'vhxx1': generateItems('images/facilities/Equipment/VHXX1', 'VHX-X1', 2),
-            'VR6000': generateItems('images/facilities/Equipment/VR6000', 'VR-6000', 2),            
-            'VKX3000': generateItems('images/facilities/Equipment/VKX3000', 'VK-X3000', 2),            
-            'UM22': generateItems('images/facilities/Equipment/UM22', 'UM22', 2),
-            'Secotom60': generateItems('images/facilities/Equipment/Secotom60', 'Secotom60', 2),
-            'Labosystem': generateItems('images/facilities/Equipment/Labosystem', 'Labosystem', 2),
-            'Citopress5': generateItems('images/facilities/Equipment/Citopress5', 'Citopress5', 2), 
-            'TSAM300': generateItems('images/facilities/Equipment/TSAM300', 'TSAM-300', 2),                                   
-            // --- Thermal Analysis ---
-            'FLIRE76': generateItems('images/facilities/Equipment/FLIRE76', 'FLIR-E76', 2),
-            'ImageIR8300': generateItems('images/facilities/Equipment/ImageIR8300', 'ImageIR 8300', 2),
-            'PID': generateItems('images/facilities/Equipment/PID', 'Temperature Controller', 2),
-
-            // --- Transient-state Characterization ---            
-            'oscilloscope': generateItems('images/facilities/Equipment/Oscilloscope', 'Oscilloscope', 2),
-            'function_generator': generateItems('images/facilities/Equipment/FunctionGenerator', 'Function Generator', 2),
-            'power_supply': generateItems('images/facilities/Equipment/PowerSupply', 'Power Supply', 2),
-            'Eload': generateItems('images/facilities/Equipment/Eload', 'Electrical Load', 2),    
-            'WT1806R': generateItems('images/facilities/Equipment/WT1806R', 'WT1806R', 2),         
-            'GP20': generateItems('images/facilities/Equipment/GP20', 'GP20', 2),                            
-            'ticp': generateItems('images/facilities/Equipment/TICP', 'TICP', 2),
-            'tivp': generateItems('images/facilities/Equipment/TIVP', 'TIVP', 2),
-            'Currentprobe': generateItems('images/facilities/Equipment/Currentprobe', 'Current Probe', 2),    
-            'Voltageprobe': generateItems('images/facilities/Equipment/Voltageprobe', 'Voltage Probe', 2),                            
-            // --- Test Platform ---
-            'DPT': generateItems('images/facilities/Equipment/DPT', 'Double Pulse Test Platform', 2),
-            'RR': generateItems('images/facilities/Equipment/RR', 'Reverse Recovery Test Platform', 2),
-            'UIS': generateItems('images/facilities/Equipment/UIS', 'Unclamped Inductive Switching Test Platform', 2),
-            'SC': generateItems('images/facilities/Equipment/SC', 'Short Circuit Test Platform', 2),
-            'IFSMS': generateItems('images/facilities/Equipment/IFSMS', 'IFSM Short Pulse Test Platform', 2),
-            'IFSML': generateItems('images/facilities/Equipment/IFSML', 'IFSM Long Pulse Test Platform', 2),
-            'IFSMIFRM': generateItems('images/facilities/Equipment/IFSMIFRM', 'IFSM IFRM Integrated Test Platform', 2),
-            'MT': generateItems('images/facilities/Equipment/MT', 'Module Switching Test Platform', 2),
-            'Lsigma': generateItems('images/facilities/Equipment/Lsigma', 'Stray Inductance Test Platform', 2),
-            'FBSOA': generateItems('images/facilities/Equipment/FBSOA', 'FBSOA Test Platform', 2),
-            // --- Reliability Test - Electrical ---
-            'PCT': generateItems('images/facilities/Equipment/PCT', 'PCT', 2),
-            'HTRB': generateItems('images/facilities/Equipment/HTRB', 'HTRB', 2),
-            'HTGB': generateItems('images/facilities/Equipment/HTGB', 'HTGB', 2),
-            'H3TRB': generateItems('images/facilities/Equipment/H3TRB', 'H3TRB', 2),
-            'DH3TRB': generateItems('images/facilities/Equipment/DH3TRB', 'DH3TRB', 2),
-            'DRB': generateItems('images/facilities/Equipment/DRB', 'DRB', 2),
-            'DGS': generateItems('images/facilities/Equipment/DGS', 'DGS', 2),
-            'IOL': generateItems('images/facilities/Equipment/IOL', 'IOL', 2),       
-            // --- Reliability Test - Environmental ---
-            'AirHAST': generateItems('images/facilities/Equipment/AirHAST', 'HAST', 2),
-            'ThermalShock': generateItems('images/facilities/Equipment/ThermalShockTester', 'Thermal Shock Tester', 2),
-            'ConstTemp': generateItems('images/facilities/Equipment/ConstTempTester', 'Constant Temp. Tester', 2),
-            'ConstHumidityTemp': generateItems('images/facilities/Equipment/ConstHumidityTempTester', 'Constant Temp. & Humidity Tester', 2),  
-            // --- Software ---
-            'tcad': generateItems('images/facilities/Equipment/TCAD', 'TCAD', 2),
-            'pspice': generateItems('images/facilities/Equipment/PSPICE', 'PSPICE', 2),
-            'origin': generateItems('images/facilities/Equipment/Origin', 'Origin', 2),
-            'LTSpice': generateItems('images/facilities/Equipment/LTSpice', 'LTSpice', 2),
-            'Kicad': generateItems('images/facilities/Equipment/Kicad', 'Kicad', 2),
-            'Ansys': generateItems('images/facilities/Equipment/Ansys', 'Ansys', 2),                        
-        };
-
-        // 탭 기능
-        function showTab(tabId) {
-            document.querySelectorAll('.fac-section').forEach(sec => sec.classList.remove('active'));
-            const target = document.getElementById(tabId);
-            if(target) {
-                target.classList.add('active');
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-            }
-        }
-        window.addEventListener('load', () => {
-            const hash = window.location.hash.replace('#', '');
-            if(hash && document.getElementById(hash)) showTab(hash);
-            else showTab('office');
-        });
-
-        // 모달 기능
-        let currentGroupKey = '';
-        let currentIndex = 0;
-
-        function openModal(groupKey) {
-            if(!galleryData[groupKey] || galleryData[groupKey].length === 0) return;
-            currentGroupKey = groupKey;
-            currentIndex = 0;
-            updateModalContent();
-            document.getElementById('imageModal').style.display = 'flex';
-        }
-        function closeModal() {
-            document.getElementById('imageModal').style.display = 'none';
-        }
-        function changeImage(dir) {
-            const images = galleryData[currentGroupKey];
-            currentIndex += dir;
-            if(currentIndex >= images.length) currentIndex = 0;
-            else if(currentIndex < 0) currentIndex = images.length - 1;
-            updateModalContent();
-        }
-        function updateModalContent() {
-            const item = galleryData[currentGroupKey][currentIndex];
-            document.getElementById('modalImg').src = item.src;
-            document.getElementById('modalCaption').innerText = item.title;
-        }
-        window.onclick = function(e) {
-            if(e.target == document.getElementById('imageModal')) closeModal();
-        }
-
-        // ★ 모바일 메뉴 토글 기능 추가 ★
-        function toggleDropdown(event) {
-            event.preventDefault();
-            event.stopPropagation();
-            const parentLi = event.target.closest('.dropdown');
-            const isActive = parentLi.classList.contains('active');
-            document.querySelectorAll('.dropdown').forEach(el => el.classList.remove('active'));
-            if (!isActive) parentLi.classList.add('active');
-        }
-        document.addEventListener('click', function(event) {
-            if (!event.target.closest('.dropdown')) {
-                document.querySelectorAll('.dropdown').forEach(el => el.classList.remove('active'));
-            }
-        });
-    </script>
-
+</main>
+<footer class="site-foot">
+  <div class="foot-in wrap">
+    <b>UHPS</b><span>Prof : Hyemin Kang</span>
+    <span>TEL. <a href="tel:+821064952566">+82-10-6495-2566</a></span>
+    <span>E-mail. <a href="mailto:h.kang@kentech.ac.kr">h.kang@kentech.ac.kr</a></span>
+    <span>Address : 21 KENTECH-gil, Naju-si, Jeollanam-do, 58330, Republic of Korea (ZIP: 58330)</span>
+    <small>COPYRIGHTⓒ UHPS All rights reserved.</small>
+  </div>
+</footer>
+<dialog class="lb" aria-label="사진 크게 보기">
+  <div class="lb-card">
+    <div class="lb-head"><p><strong class="lb-title"></strong><span class="lb-sub"></span></p><button class="lb-close" type="button" aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="lb-stage"><img src="data:," alt=""><button class="lb-prev" type="button" aria-label="이전 사진"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button class="lb-next" type="button" aria-label="다음 사진"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
+    <div class="lb-thumbs"></div>
+  </div>
+</dialog>
+<script src="site.js"></script>
 </body>
 </html>

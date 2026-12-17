@@ -1,251 +1,49 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Notice - KENTECH UHPS Lab</title>
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
-    <style>
-        /* [공통 스타일 - Master Code 유지] */
-        body { margin: 0; padding: 0; font-family: 'Noto Sans KR', sans-serif; color: #333; line-height: 1.6; }
-        a { text-decoration: none; color: inherit; }
-        ul { list-style: none; padding: 0; margin: 0; }
-        
-        /* [헤더] */
-        header { 
-            display: flex; justify-content: space-between; align-items: center; 
-            padding: 0 70px; 
-            height: 100px; 
-            border-bottom: 1px solid #ddd; background: #fff; 
-            position: sticky; top: 0; z-index: 1000; 
-            overflow: visible; white-space: nowrap; 
-        }
-        .logo { display: flex; align-items: center; height: 100px; gap: 20px; }
-        .logo-img-fixed { height: 45px; width: auto; object-fit: contain; display: block; }
-        nav > ul { display: flex; gap: 25px; height: 100%; align-items: center; }
-        nav > ul > li { position: relative; height: 100%; display: flex; align-items: center; cursor: pointer; }
-        nav > ul > li > a { font-weight: 500; font-size: 16px; transition: color 0.3s; display: flex; align-items: center; height: 100%; }
-        nav > ul > li > a:hover { color: #004094; }
-
-        /* [드롭다운 메뉴] */
-        .dropdown-content { display: none; position: absolute; top: 100%; left: 50%; transform: translateX(-50%); background-color: #fff; min-width: 200px; height: auto !important; box-shadow: 0 10px 20px rgba(0,0,0,0.15); border: 1px solid #ddd; border-top: 4px solid #004094; padding: 15px 0; z-index: 9999; border-radius: 0 0 8px 8px; }
-        .dropdown-content::before { content: ""; position: absolute; top: -20px; left: 0; width: 100%; height: 20px; background: transparent; }
-        .dropdown-content li { display: block; text-align: center; }
-        .dropdown-content a { padding: 15px 10px; color: #444; font-size: 15px; font-weight: 500; width: 100%; display: block; height: auto; box-sizing: border-box; }
-        .dropdown-content a:hover { background-color: #f4f8fb; color: #004094; font-weight: bold; }
-        .dropdown:hover .dropdown-content { display: block; }
-
-        /* [Notice 페이지 전용 스타일] */
-        .container { max-width: 1200px; margin: 0 auto; padding: 80px 20px; min-height: 600px; }
-        .page-title { text-align: center; font-size: 40px; font-weight: 500; margin-bottom: 60px; }
-
-        /* --- [1] 상세 보기 화면 (Detail View) --- */
-        #notice-detail {
-            display: none; 
-            margin-bottom: 80px; border: 1px solid #ddd; padding: 40px; background-color: #fff;
-            animation: fadeIn 0.3s ease-in-out;
-        }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
-
-        .detail-header { border-bottom: 1px solid #ddd; padding-bottom: 20px; margin-bottom: 20px; }
-        .detail-title { font-size: 24px; font-weight: 700; margin-bottom: 15px; }
-        .detail-info { font-size: 14px; color: #666; display: flex; gap: 20px; }
-        .detail-content { font-size: 16px; line-height: 1.8; color: #333; white-space: pre-line; min-height: 200px; }
-        .detail-close-btn { display: inline-block; margin-top: 30px; padding: 10px 20px; background: #333; color: #fff; font-size: 14px; cursor: pointer; transition: background 0.3s; }
-        .detail-close-btn:hover { background: #555; }
-
-        /* --- [2] 목록 화면 (List View) --- */
-        .list-header-info { font-size: 14px; color: #666; margin-bottom: 10px; }
-        
-        .notice-table { width: 100%; border-collapse: collapse; border-top: 2px solid #333; table-layout: fixed; /* 너비 고정 */ }
-        
-        /* ★ [수정됨] PC 버전 테이블 너비 설정 (클래스 사용) ★ */
-        .col-no { width: 10%; }
-        .col-title { width: 60%; }
-        .col-writer { width: 15%; }
-        .col-date { width: 15%; }
-
-        .notice-table th { background-color: #f9f9f9; font-weight: 700; padding: 15px 0; border-bottom: 1px solid #ddd; color: #333; }
-        .notice-table td { padding: 15px 0; border-bottom: 1px solid #eee; text-align: center; color: #555; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        
-        .notice-table td.subject { text-align: left; padding-left: 20px; color: #333; cursor: pointer; transition: color 0.2s; }
-        .notice-table td.subject:hover { color: #004094; font-weight: 500; text-decoration: underline; }
-        .notice-table tr.selected-row td { font-weight: 800; color: #004094; background-color: #f4f8fb; }
-
-        /* 페이지네이션 */
-        .pagination { margin-top: 40px; text-align: center; font-size: 16px; }
-        .pagination span { margin: 0 5px; cursor: pointer; color: #888; }
-        .pagination span.active { color: #000; font-weight: bold; }
-        .pagination span:hover { text-decoration: underline; }
-
-        /* [푸터] */
-        footer { background: #fff; color: #333; padding: 60px 20px; border-top: 1px solid #eee; font-size: 14px; }
-        .footer-inner { max-width: 1200px; margin: 0 auto; text-align: left; }
-        .footer-contact { display: flex; gap: 30px; align-items: center; font-weight: bold; font-size: 16px; color: #000; margin-bottom: 20px; }
-        .contact-label { font-size: 18px; font-weight: 900; margin-right: 10px; }
-        .footer-line { height: 1px; background-color: #ddd; border: none; margin: 20px 0; }
-        .footer-info { line-height: 1.8; color: #555; font-weight: 500; }
-        .footer-info span { margin-right: 15px; }
-
-        /* ★★★ [반응형 스타일] ★★★ */
-        @media screen and (max-width: 1600px) {
-            header { padding: 0 30px; }
-            .logo { gap: 15px; }
-            .logo-img-fixed { height: 30px; }
-            nav > ul { gap: 15px; }
-            nav > ul > li > a { font-size: 12px; }
-        }
-        @media screen and (max-width: 1100px) {
-            header { padding: 0 15px; }
-            .logo-img-fixed { height: 25px; }
-            nav > ul { gap: 10px; }
-            nav > ul > li > a { font-size: 10px; }
-        }
-        @media screen and (max-width: 870px) {
-            header { height: auto; flex-direction: column; padding: 20px; gap: 20px; }
-            .logo { height: auto; margin-bottom: 10px; width: 100%; justify-content: center; }
-            .logo-img-fixed { height: 25px; }
-            nav > ul { flex-wrap: wrap; justify-content: center; gap: 10px 20px; width: 100%; }
-            nav > ul > li > a { font-size: 14px; }
-            
-            .container { padding: 50px 20px; }
-            
-            /* ★ [수정됨] 모바일 게시판 너비 및 폰트 최적화 ★ */
-            .notice-table th, .notice-table td { 
-                font-size: 11px; /* 글자 더 작게 */
-                padding: 10px 2px; /* 좌우 여백 축소 */
-                letter-spacing: -0.5px; /* 자간 좁힘 */
-            }
-            .page-title { font-size: 30px; margin-bottom: 40px; }
-
-            /* ★ [핵심] 모바일용 테이블 너비 재배분 (날짜 칸 확보) ★ */
-            .col-no { width: 10%; }
-            .col-title { width: 50%; } /* 제목 칸을 조금 줄이고 */
-            .col-writer { width: 15%; }
-            .col-date { width: 25%; }  /* 날짜 칸을 15% -> 25%로 늘림 */
-
-            .footer-contact { flex-direction: column; align-items: flex-start; gap: 8px; font-size: 12px; }
-            .footer-contact span:nth-child(even) { display: none; }
-            .footer-info span { display: block; margin-bottom: 3px; font-size: 9px; }
-            .footer-info span:nth-child(even) { display: none; }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notice - KENTECH UHPS Lab</title>
+<meta name="description" content="Ultra-High Power Semiconductor Lab, KENTECH">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="style.css">
 </head>
-<body>
-
-    <header>
-        <div class="logo">
-            <a href="index.html"><img src="images/common/UHPS_Logo.png" alt="UHPS Logo" class="logo-img-fixed"></a>
-            <a href="https://www.kentech.ac.kr/main.do" target="_blank"><img src="images/common/KENTECH_Logo.png" alt="KENTECH Logo" class="logo-img-fixed"></a>
-        </div>
-        <nav>
-            <ul>
-                <li><a href="index.html">Home</a></li>
-                <li class="dropdown">
-                    <a href="javascript:void(0)" onclick="toggleDropdown(event)">Members</a>
-                    <ul class="dropdown-content">
-                        <li><a href="members.html#supervisor">Supervisor</a></li>
-                        <li><a href="members.html#researcher">Researcher</a></li>
-                        <li><a href="members.html#alumni">Alumni</a></li>
-                    </ul>
-                </li>
-                <li><a href="research.html">Research</a></li>
-                <li><a href="publication.html">Publication</a></li>
-                <li class="dropdown">
-                    <a href="javascript:void(0)" onclick="toggleDropdown(event)">Facilities</a>
-                    <ul class="dropdown-content">
-                        <li><a href="facilities.html#office">Office</a></li>
-                        <li><a href="facilities.html#equipment">Equipment</a></li>
-                    </ul>
-                </li>
-                <li><a href="education.html">Education</a></li>
-                <li><a href="gallery.html">Gallery</a></li>
-                <li><a href="notice.html" style="color:#004094;">Notice</a></li>
-            </ul>
-        </nav>
-    </header>
-
-    <div class="container">
-        
-        <h2 class="page-title">Notice</h2>
-
-        <div id="notice-detail">
-            <div class="detail-header">
-                <div class="detail-title" id="view-title">제목</div>
-                <div class="detail-info">
-                    <span>작성자 : <span id="view-writer">관리자</span></span>
-                    <span>작성일 : <span id="view-date">2025-00-00</span></span>
-                </div>
-            </div>
-            <div class="detail-content" id="view-content">
-                내용
-            </div>
-            <div style="text-align: center;">
-                <div class="detail-close-btn" onclick="closeDetail()">목록으로 접기</div>
-            </div>
-        </div>
-
-        <div id="notice-list-container">
-            <div class="list-header-info">
-                Total <span id="total-count">0</span> 건 <span id="page-info">1 페이지</span>
-            </div>
-
-            <table class="notice-table">
-                <colgroup>
-                    <col class="col-no">
-                    <col class="col-title">
-                    <col class="col-writer">
-                    <col class="col-date">
-                </colgroup>
-                <thead>
-                    <tr>
-                        <th>번호</th>
-                        <th>공지사항</th>
-                        <th>글쓴이</th>
-                        <th>날짜</th>
-                    </tr>
-                </thead>
-                <tbody id="notice-list-body">
-                    </tbody>
-            </table>
-
-            <div class="pagination" id="pagination"></div>
-        </div>
-
-    </div>
-
-    <footer>
-        <div class="footer-inner">
-            <div class="footer-contact">
-                <span class="contact-label">CONTACT NUMBER</span> 
-                <span>|</span> 
-                <span>TEL. +82-10-6495-2566</span> <span>|</span>
-                <span>E-mail. h.kang@kentech.ac.kr</span>
-            </div>
-            <hr class="footer-line">
-            <div class="footer-info">
-                <span>UHPS</span> <span>|</span>
-                <span>Prof : Hyemin Kang</span> <span>|</span>
-                <span>Address : 21 KENTECH-gil, Naju-si, Jeollanam-Do, Republic of Korea (ZIP: 58330)</span>
-                <br>
-                <span style="font-size: 13px; color: #999; margin-top: 10px; display: block;">COPYRIGHTⓒ UHPS All rights reserved.</span>
-            </div>
-        </div>
-    </footer>
-
-    <script>
-        // ==========================================================
-        // [1] 공지사항 데이터
-        // ==========================================================
-        const noticeData = [
-            {
-                id: 3,
-                title: "대학원생 모집",
-                writer: "교수님",
-                date: "2025-12-31",
-                content: `- 한국에너지공과대학 (KENTECH)
+<body class="p-notice">
+<a class="skip" href="#main">본문 바로가기</a>
+<header class="site-head">
+  <div class="head-in wrap">
+    <div class="brand"><a href="index.html"><img src="images/common/UHPS_Logo.png" width="670" height="102" alt="UHPS Ultra High Power Semiconductor"></a><a href="https://www.kentech.ac.kr/main.do" target="_blank" rel="noopener"><img src="images/common/KENTECH_Logo.png" width="2059" height="238" alt="KENTECH"></a></div>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+    <nav class="site-nav" id="site-nav" aria-label="주 메뉴">
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="members.html">Members</a>
+          <ul><li><a href="members.html#supervisor">Supervisor</a></li><li><a href="members.html#researcher">Researcher</a></li><li><a href="members.html#alumni">Alumni</a></li></ul>
+        </li>
+        <li><a href="research.html">Research</a>
+          <ul><li><a href="research.html#device-design">Advanced Power Device Design</a></li><li><a href="research.html#characterization">Comprehensive Device Characterization</a></li><li><a href="research.html#reliability">Module, System &amp; Reliability</a></li></ul>
+        </li>
+        <li><a href="publication.html">Publication</a></li>
+        <li><a href="facilities.html">Facilities</a>
+          <ul><li><a href="facilities.html#office">Office</a></li><li><a href="facilities.html#equipment">Equipment</a></li></ul>
+        </li>
+        <li><a href="education.html">Education</a></li>
+        <li><a href="gallery.html">Gallery</a></li>
+        <li><a href="notice.html" aria-current="page">Notice</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<div class="page-head">
+  <div class="wrap">
+    <h1>Notice</h1>
+  </div>
+</div>
+<section class="sec posts"><div class="wrap">
+<details class="post" id="post-3"><summary><span class="post-n">3</span><span class="post-t">대학원생 모집</span><span class="post-w">교수님</span><time datetime="2025-12-31">2025-12-31</time></summary>
+<div class="post-b">- 한국에너지공과대학 (KENTECH)
 
 - 연구 분야:
 1) SiC, GaN, Si 전력 반도체 전주기 연구 (설계 시뮬레이션, 공정, 측정 및 분석)
@@ -271,146 +69,33 @@
 3) 학점 우수자
 
 - 컨택 방법
-1) H.KANG@kentech.ac.kr 강혜민 교수에게 문의`
+1) <a href="mailto:H.KANG@kentech.ac.kr">H.KANG@kentech.ac.kr</a> 강혜민 교수에게 문의</div></details>
+<details class="post" id="post-2"><summary><span class="post-n">2</span><span class="post-t">장비 예약 문의 안내사항</span><span class="post-w">관리자</span><time datetime="2025-12-31">2025-12-31</time></summary>
+<div class="post-b">-장비예약 관련 안내사항
 
-            },
-            {
-                id: 2,
-                title: "장비 예약 문의 안내사항",
-                writer: "관리자",
-                date: "2025-12-31",
-                content: `-장비예약 관련 안내사항
+아래 메일로 장비 예약 관련 문의 부탁드립니다.
+<a href="mailto:k23indra@kentech.ac.kr">k23indra@kentech.ac.kr</a>
 
-                아래 메일로 장비 예약 관련 문의 부탁드립니다. 
-                k23indra@kentech.ac.kr
-                
-                감사합니다.`
-            },
+감사합니다.</div></details>
+<details class="post" id="post-1"><summary><span class="post-n">1</span><span class="post-t">UHPS 홈페이지 버그 문의</span><span class="post-w">관리자</span><time datetime="2025-11-28">2025-11-28</time></summary>
+<div class="post-b">[UHPS 홈페이지 공지사항]
 
-            {
-                id: 1,
-                title: "UHPS 홈페이지 버그 문의",
-                writer: "관리자",
-                date: "2025-11-28",
-                content: `[UHPS 홈페이지 공지사항]
-                
-                버그 발생시 아래 메일로 문의 바랍니다.
-                k23indra@kentech.ac.kr
-                
-                감사합니다.`
-            }
-        ];
+버그 발생시 아래 메일로 문의 바랍니다.
+<a href="mailto:k23indra@kentech.ac.kr">k23indra@kentech.ac.kr</a>
 
-        // ==========================================================
-        // [2] 기능 로직
-        // ==========================================================
-        const itemsPerPage = 6;
-        let currentPage = 1;
-        let selectedId = null; 
+감사합니다.</div></details>
+</div></section>
 
-        function renderList(page) {
-            const tbody = document.getElementById('notice-list-body');
-            tbody.innerHTML = '';
-
-            const startIdx = (page - 1) * itemsPerPage;
-            const endIdx = startIdx + itemsPerPage;
-            const currentItems = noticeData.slice(startIdx, endIdx);
-
-            if (currentItems.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="4" style="padding: 30px;">등록된 공지사항이 없습니다.</td></tr>';
-                return;
-            }
-
-            currentItems.forEach(item => {
-                const tr = document.createElement('tr');
-                if (item.id === selectedId) {
-                    tr.classList.add('selected-row');
-                }
-                tr.innerHTML = `
-                    <td>${item.id}</td>
-                    <td class="subject" onclick="showDetail(${item.id})">${item.title}</td>
-                    <td>${item.writer}</td>
-                    <td>${item.date}</td>
-                `;
-                tbody.appendChild(tr);
-            });
-
-            renderPagination();
-            document.getElementById('total-count').innerText = noticeData.length;
-            document.getElementById('page-info').innerText = currentPage + " 페이지";
-        }
-
-        function renderPagination() {
-            const pagination = document.getElementById('pagination');
-            pagination.innerHTML = '';
-            const totalPages = Math.ceil(noticeData.length / itemsPerPage);
-            
-            for (let i = 1; i <= totalPages; i++) {
-                const span = document.createElement('span');
-                span.innerText = `-[${i}]-`;
-                if (i === currentPage) span.classList.add('active');
-                span.onclick = () => {
-                    currentPage = i;
-                    renderList(i);
-                };
-                pagination.appendChild(span);
-            }
-        }
-
-        function showDetail(id) {
-            const item = noticeData.find(d => d.id === id);
-            if (!item) return;
-
-            selectedId = id;
-            renderList(currentPage);
-
-            document.getElementById('view-title').innerText = item.title;
-            document.getElementById('view-writer').innerText = item.writer;
-            document.getElementById('view-date').innerText = item.date;
-            document.getElementById('view-content').innerText = item.content;
-
-            const detailSection = document.getElementById('notice-detail');
-            detailSection.style.display = 'block';
-            
-            window.scrollTo({ top: 100, behavior: 'smooth' });
-        }
-
-        function closeDetail() {
-            selectedId = null;
-            renderList(currentPage);
-            document.getElementById('notice-detail').style.display = 'none';
-        }
-
-        // 초기 실행 (URL 파라미터 확인 기능 추가)
-        window.addEventListener('load', () => {
-            // 주소창에 ?id= 숫자 확인
-            const urlParams = new URLSearchParams(window.location.search);
-            const idParam = urlParams.get('id');
-            
-            if (idParam) {
-                // id가 있으면 해당 글을 바로 염
-                showDetail(parseInt(idParam));
-            } else {
-                // 없으면 그냥 목록 보여줌
-                renderList(currentPage);
-            }
-        });
-
-        // ★ 모바일 메뉴 토글 스크립트 ★
-        function toggleDropdown(event) {
-            event.preventDefault();
-            event.stopPropagation();
-            const parentLi = event.target.closest('.dropdown');
-            const isActive = parentLi.classList.contains('active');
-            document.querySelectorAll('.dropdown').forEach(el => el.classList.remove('active'));
-            if (!isActive) parentLi.classList.add('active');
-        }
-        document.addEventListener('click', function(event) {
-            if (!event.target.closest('.dropdown')) {
-                document.querySelectorAll('.dropdown').forEach(el => el.classList.remove('active'));
-            }
-        });
-    </script>
-
+</main>
+<footer class="site-foot">
+  <div class="foot-in wrap">
+    <b>UHPS</b><span>Prof : Hyemin Kang</span>
+    <span>TEL. <a href="tel:+821064952566">+82-10-6495-2566</a></span>
+    <span>E-mail. <a href="mailto:h.kang@kentech.ac.kr">h.kang@kentech.ac.kr</a></span>
+    <span>Address : 21 KENTECH-gil, Naju-si, Jeollanam-do, 58330, Republic of Korea (ZIP: 58330)</span>
+    <small>COPYRIGHTⓒ UHPS All rights reserved.</small>
+  </div>
+</footer>
+<script src="site.js"></script>
 </body>
 </html>

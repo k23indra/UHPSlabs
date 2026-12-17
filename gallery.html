@@ -1,413 +1,135 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gallery - KENTECH UHPS Lab</title>
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
-    <style>
-        /* [공통 스타일 - Master Code 적용] */
-        body { margin: 0; padding: 0; font-family: 'Noto Sans KR', sans-serif; color: #333; line-height: 1.6; }
-        a { text-decoration: none; color: inherit; }
-        ul { list-style: none; padding: 0; margin: 0; }
-        
-        /* [헤더] */
-        header { 
-            display: flex; justify-content: space-between; align-items: center; 
-            padding: 0 70px; 
-            height: 100px; 
-            border-bottom: 1px solid #ddd; background: #fff; 
-            position: sticky; top: 0; z-index: 1000;
-            overflow: visible; 
-            white-space: nowrap; 
-        }
-        
-        .logo { display: flex; align-items: center; height: 100px; gap: 20px; }
-        
-        /* PC 기본 로고 크기 */
-        .logo-img-fixed {
-            height: 45px;   
-            width: auto;    
-            object-fit: contain; 
-            display: block;
-            transition: height 0.3s; 
-        }
-
-        nav > ul { display: flex; gap: 25px; height: 100%; align-items: center; }
-        nav > ul > li { position: relative; height: 100%; display: flex; align-items: center; cursor: pointer; }
-        nav > ul > li > a { font-weight: 500; font-size: 16px; transition: all 0.3s; display: flex; align-items: center; height: 100%; }
-        nav > ul > li > a:hover { color: #004094; }
-
-        /* [드롭다운 메뉴] */
-        .dropdown-content { 
-            display: none; 
-            position: absolute; top: 100%; left: 50%; transform: translateX(-50%); 
-            background-color: #fff; 
-            min-width: 200px; 
-            height: auto !important; 
-            box-shadow: 0 10px 20px rgba(0,0,0,0.15); 
-            border: 1px solid #ddd; border-top: 4px solid #004094; 
-            padding: 15px 0; 
-            z-index: 9999; border-radius: 0 0 8px 8px; 
-        }
-        .dropdown-content::before { content: ""; position: absolute; top: -20px; left: 0; width: 100%; height: 20px; background: transparent; }
-        .dropdown-content li { display: block; text-align: center; }
-        .dropdown-content a { padding: 15px 10px; color: #444; font-size: 15px; font-weight: 500; width: 100%; display: block; height: auto; box-sizing: border-box; }
-        .dropdown-content a:hover { background-color: #f4f8fb; color: #004094; font-weight: bold; }
-        .dropdown:hover .dropdown-content, .dropdown.active .dropdown-content { display: block; }
-
-        /* [Gallery 페이지 전용 스타일] */
-        .container { max-width: 1200px; margin: 0 auto; padding: 80px 20px; min-height: 600px; }
-        
-        /* 섹션(연도) 헤더 */
-        .category-header { 
-            font-size: 28px; font-weight: 700; color: #000; 
-            margin-bottom: 30px; margin-top: 60px; 
-            display: flex; align-items: center; gap: 10px;
-            padding-bottom: 15px; position: relative; width: fit-content;
-        }
-        .category-header::after { content: ""; position: absolute; left: 0; bottom: 0; width: 50px; height: 3px; background-color: #000; }
-        .category-header::before { content: "◆"; font-size: 20px; color: #000; }
-        .gallery-section:first-child .category-header { margin-top: 0; }
-
-        /* 갤러리 그리드 */
-        .gallery-grid { 
-            display: grid; 
-            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); 
-            gap: 30px; 
-            margin-bottom: 50px; 
-        }
-
-        /* 갤러리 아이템 */
-        .gallery-item { cursor: pointer; transition: transform 0.3s; }
-        .gallery-item:hover { transform: translateY(-5px); }
-        
-        .thumb-box {
-            width: 100%; height: 200px; 
-            border: 1px solid #ddd; 
-            background-color: #f9f9f9;
-            display: flex; align-items: center; justify-content: center;
-            overflow: hidden;
-            margin-bottom: 15px;
-            border-radius: 5px;
-        }
-        .thumb-img { width: 100%; height: 100%; object-fit: cover; }
-        .thumb-title { text-align: center; font-size: 18px; font-weight: 700; color: #000; }
-        .thumb-title2 { text-align: center; font-size: 18px; font-weight: 700; color: #e01c1c; }
-        .thumb-desc { text-align: center; font-size: 14px; color: #666; margin-top: 5px; }
-
-        /* 모달창 */
-        .modal { display: none; position: fixed; z-index: 99999; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.9); align-items: center; justify-content: center; flex-direction: column; }
-        .modal-content-wrapper { position: relative; max-width: 90%; max-height: 80%; display: flex; align-items: center; justify-content: center; }
-        .modal-img { max-width: 100%; max-height: 80vh; object-fit: contain; border: 2px solid #fff; }
-        .modal-caption { color: #fff; font-size: 20px; margin-top: 20px; font-weight: 500; }
-        .close-btn { position: absolute; top: 30px; right: 40px; color: #fff; font-size: 40px; font-weight: bold; cursor: pointer; z-index: 100001; }
-        .nav-btn { position: absolute; top: 50%; transform: translateY(-50%); color: #fff; font-size: 50px; cursor: pointer; padding: 20px; user-select: none; z-index: 100001; transition: color 0.3s; }
-        .nav-btn:hover { color: #004094; }
-        .prev-btn { left: 50px; }
-        .next-btn { right: 50px; }
-
-        /* [푸터] */
-        footer { background: #fff; color: #333; padding: 60px 20px; border-top: 1px solid #eee; font-size: 14px; }
-        .footer-inner { max-width: 1200px; margin: 0 auto; text-align: left; }
-        .footer-contact { display: flex; gap: 30px; align-items: center; font-weight: bold; font-size: 16px; color: #000; margin-bottom: 20px; }
-        .contact-label { font-size: 18px; font-weight: 900; margin-right: 10px; }
-        .footer-line { height: 1px; background-color: #ddd; border: none; margin: 20px 0; }
-        .footer-info { line-height: 1.8; color: #555; font-weight: 500; }
-        .footer-info span { margin-right: 15px; }
-
-        /* ★★★ [반응형 스타일] ★★★ */
-        @media screen and (max-width: 1600px) {
-            header { padding: 0 30px; }
-            .logo { gap: 15px; }
-            .logo-img-fixed { height: 30px; }
-            nav > ul { gap: 15px; }
-            nav > ul > li > a { font-size: 12px; }
-        }
-        @media screen and (max-width: 1100px) {
-            header { padding: 0 15px; }
-            .logo-img-fixed { height: 25px; }
-            nav > ul { gap: 10px; }
-            nav > ul > li > a { font-size: 10px; }
-        }
-        @media screen and (max-width: 870px) {
-            header { height: auto; flex-direction: column; padding: 20px; gap: 20px; }
-            .logo { height: auto; margin-bottom: 10px; width: 100%; justify-content: center; }
-            .logo-img-fixed { height: 25px; }
-            nav > ul { flex-wrap: wrap; justify-content: center; gap: 10px 20px; width: 100%; }
-            nav > ul > li > a { font-size: 14px; }
-            
-            .container { padding: 50px 20px; }
-
-            /* 푸터 모바일 */
-            .footer-contact { flex-direction: column; align-items: flex-start; gap: 8px; font-size: 12px; }
-            .footer-contact span:nth-child(even) { display: none; }
-            .footer-info span { display: block; margin-bottom: 3px; font-size: 9px; }
-            .footer-info span:nth-child(even) { display: none; }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gallery - KENTECH UHPS Lab</title>
+<meta name="description" content="Ultra-High Power Semiconductor Lab, KENTECH">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="style.css">
 </head>
-<body>
-
-    <header>
-        <div class="logo">
-            <a href="index.html"><img src="images/common/UHPS_Logo.png" alt="UHPS Logo" class="logo-img-fixed"></a>
-            <a href="https://www.kentech.ac.kr/main.do" target="_blank"><img src="images/common/KENTECH_Logo.png" alt="KENTECH Logo" class="logo-img-fixed"></a>
-        </div>
-        <nav>
-            <ul>
-                <li><a href="index.html">Home</a></li>
-                <li class="dropdown">
-                    <a href="javascript:void(0)" onclick="toggleDropdown(event)">Members</a>
-                    <ul class="dropdown-content">
-                        <li><a href="members.html#supervisor">Supervisor</a></li>
-                        <li><a href="members.html#researcher">Researcher</a></li>
-                        <li><a href="members.html#alumni">Alumni</a></li>
-                    </ul>
-                </li>
-                <li><a href="research.html">Research</a></li>
-                <li><a href="publication.html">Publication</a></li>
-                <li class="dropdown">
-                    <a href="javascript:void(0)" onclick="toggleDropdown(event)">Facilities</a>
-                    <ul class="dropdown-content">
-                        <li><a href="facilities.html#office">Office</a></li>
-                        <li><a href="facilities.html#equipment">Equipment</a></li>
-                    </ul>
-                </li>
-                <li><a href="education.html">Education</a></li>
-                <li><a href="gallery.html" style="color:#004094;">Gallery</a></li>
-                <li><a href="notice.html">Notice</a></li>
-            </ul>
-        </nav>
-    </header>
-
-    <div class="container">
-        
-        <section class="gallery-section">
-            <div class="category-header">Award</div>
-
-            <div class="gallery-grid">
-                <div class="gallery-item" onclick="openModal('2025MOBIS')">
-                    <div class="thumb-box"><img src="images/gallery/Awardness/2025MOBIS_1.jpg" class="thumb-img" loading="lazy"></div>
-                    <div class="thumb-title">제1회 모비스 전동화 우수논문 대회</div>
-                    <div class="thumb-title">(장태현)</div>
-                </div>
-                <div class="gallery-item" onclick="openModal('2025KIEE')">
-                    <div class="thumb-box"><img src="images/gallery/Awardness/2025KIEE_1.jpg" class="thumb-img" loading="lazy"></div>
-                    <div class="thumb-title">2025 KIEE</div>
-                    <div class="thumb-title">(김연준)</div>
-                </div>
-                <div class="gallery-item" onclick="openModal('2025ICSCRM')">
-                    <div class="thumb-box"><img src="images/gallery/Awardness/2025ICSCRM_1.jpg" class="thumb-img" loading="lazy"></div>
-                    <div class="thumb-title">2025 ICSCRM</div>
-                    <div class="thumb-title">(박현용)</div>
-                </div>
-                <div class="gallery-item" onclick="openModal('2025KOES')">
-                    <div class="thumb-box"><img src="images/gallery/Awardness/2025KOES_1.jpg" class="thumb-img" loading="lazy"></div>
-                    <div class="thumb-title">2025 한국LED광전자학회</div>
-                    <div class="thumb-title">(이연주,송상윤)</div>
-                </div>
-                <div class="gallery-item" onclick="openModal('2024KIEE')">
-                    <div class="thumb-box"><img src="images/gallery/Awardness/2024KIEE_1.jpg" class="thumb-img" loading="lazy"></div>
-                    <div class="thumb-title">2024 KIEE</div>
-                    <div class="thumb-title">(장태현)</div>
-                </div>
-                <div class="gallery-item" onclick="openModal('2024KIEEME')">
-                    <div class="thumb-box"><img src="images/gallery/Awardness/2024KIEEME_1.jpg" class="thumb-img" loading="lazy"></div>
-                    <div class="thumb-title">2024 KIEEME</div>
-                    <div class="thumb-title">(김연준)</div>
-                </div>
-                <div class="gallery-item" onclick="openModal('2023KIEEME')">
-                    <div class="thumb-box"><img src="images/gallery/Awardness/2023KIEEME_1.jpg" class="thumb-img" loading="lazy"></div>
-                    <div class="thumb-title">2023 KIEEME</div>
-                    <div class="thumb-title">(이연주)</div>
-                </div>
-            </div>
-        </section>
-
-        <section class="gallery-section">
-            <div class="category-header">2026</div>
-            <div class="gallery-grid">
-                <div class="gallery-item" onclick="openModal('Lab2026')">
-                    <div class="thumb-box"><img src="images/gallery/2026/Lab2026_1.jpg" class="thumb-img" loading="lazy"></div>
-                    <div class="thumb-title">2026 UHPS</div>
-                </div>
-            </div>
-        </section>
-
-        <section class="gallery-section">            
-            <div class="category-header">2025</div>
-            <div class="gallery-grid">
-                <div class="gallery-item" onclick="openModal('Fall2025')">
-                    <div class="thumb-box"><img src="images/gallery/2025/Fall2025_1.jpg" class="thumb-img" loading="lazy"></div>
-                    <div class="thumb-title">2025 Outing</div>
-                </div>
-                <div class="gallery-item" onclick="openModal('All2025')">
-                    <div class="thumb-box"><img src="images/gallery/2025/All2025_1.jpg" class="thumb-img" loading="lazy"></div>
-                    <div class="thumb-title">2025 UHPS</div>
-                </div>
-                <div class="gallery-item" onclick="openModal('Winter2025')">
-                    <div class="thumb-box"><img src="images/gallery/2025/Winter2025_1.jpg" class="thumb-img" loading="lazy"></div>
-                    <div class="thumb-title">2025 Graduate</div>
-                </div>
-            </div>
-        </section>
-        
-
-        <section class="gallery-section">
-            <div class="category-header">2024</div>
-            <div class="gallery-grid">
-                <div class="gallery-item" onclick="openModal('Fall2024')">
-                    <div class="thumb-box"><img src="images/gallery/2024/Fall2024_1.jpg" class="thumb-img" loading="lazy"></div>
-                    <div class="thumb-title">2024 H2</div>
-                </div>
-                <div class="gallery-item" onclick="openModal('Spring2024')">
-                    <div class="thumb-box"><img src="images/gallery/2024/Spring2024_1.jpg" class="thumb-img" loading="lazy"></div>
-                    <div class="thumb-title">2024 Spring</div>
-                </div>
-            </div>
-        </section>
-
-        <section class="gallery-section">
-            <div class="category-header">2023</div>
-            <div class="gallery-grid">
-                <div class="gallery-item" onclick="openModal('Summer2023')">
-                    <div class="thumb-box"><img src="images/gallery/2023/Summer2023_1.jpg" class="thumb-img" loading="lazy"></div>
-                    <div class="thumb-title">2023 Summer</div>
-                </div>
-                <div class="gallery-item" onclick="openModal('2Summer2023')">
-                    <div class="thumb-box"><img src="images/gallery/2023/2Summer2023_1.jpg" class="thumb-img" loading="lazy"></div>
-                    <div class="thumb-title">2023 KIEEME</div>
-                </div>
-            </div>
-        </section>
-
-        <section class="gallery-section">
-            <div class="category-header">2022</div>
-            <div class="gallery-grid">
-                <div class="gallery-item" onclick="openModal('Winter2022')">
-                    <div class="thumb-box"><img src="images/gallery/2022/Winter2022_1.jpg" class="thumb-img" loading="lazy"></div>
-                    <div class="thumb-title">2022 Year-end</div>
-                </div>
-            </div>
-        </section>
-
+<body class="p-gallery">
+<a class="skip" href="#main">본문 바로가기</a>
+<header class="site-head">
+  <div class="head-in wrap">
+    <div class="brand"><a href="index.html"><img src="images/common/UHPS_Logo.png" width="670" height="102" alt="UHPS Ultra High Power Semiconductor"></a><a href="https://www.kentech.ac.kr/main.do" target="_blank" rel="noopener"><img src="images/common/KENTECH_Logo.png" width="2059" height="238" alt="KENTECH"></a></div>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+    <nav class="site-nav" id="site-nav" aria-label="주 메뉴">
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="members.html">Members</a>
+          <ul><li><a href="members.html#supervisor">Supervisor</a></li><li><a href="members.html#researcher">Researcher</a></li><li><a href="members.html#alumni">Alumni</a></li></ul>
+        </li>
+        <li><a href="research.html">Research</a>
+          <ul><li><a href="research.html#device-design">Advanced Power Device Design</a></li><li><a href="research.html#characterization">Comprehensive Device Characterization</a></li><li><a href="research.html#reliability">Module, System &amp; Reliability</a></li></ul>
+        </li>
+        <li><a href="publication.html">Publication</a></li>
+        <li><a href="facilities.html">Facilities</a>
+          <ul><li><a href="facilities.html#office">Office</a></li><li><a href="facilities.html#equipment">Equipment</a></li></ul>
+        </li>
+        <li><a href="education.html">Education</a></li>
+        <li><a href="gallery.html" aria-current="page">Gallery</a></li>
+        <li><a href="notice.html">Notice</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<div class="page-head">
+  <div class="wrap">
+    <h1>Gallery</h1>
+    <nav class="jump" aria-label="이 페이지 목차"><a href="#g-award">Award</a><a href="#g-2026">2026</a><a href="#g-2025">2025</a><a href="#g-2024">2024</a><a href="#g-2023">2023</a><a href="#g-2022">2022</a></nav>
+  </div>
+</div>
+<section class="sec" id="g-award">
+  <div class="wrap sec-in">
+    <h2 class="sec-t">Award</h2>
+    <div class="sec-b">
+<ul class="items photo">
+  <li><button class="item" type="button" data-src="images/gallery/Awardness/2025MOBIS" data-count="2" data-ext="jpg"><span class="ph"><img src="images/gallery/Awardness/2025MOBIS_1.jpg" alt="" loading="lazy"></span><span class="tt">제1회 모비스 전동화 우수논문 대회</span><span class="ts">(장태현)</span></button></li>
+  <li><button class="item" type="button" data-src="images/gallery/Awardness/2025KIEE" data-count="2" data-ext="jpg"><span class="ph"><img src="images/gallery/Awardness/2025KIEE_1.jpg" alt="" loading="lazy"></span><span class="tt">2025 KIEE</span><span class="ts">(김연준)</span></button></li>
+  <li><button class="item" type="button" data-src="images/gallery/Awardness/2025ICSCRM" data-count="2" data-ext="jpg"><span class="ph"><img src="images/gallery/Awardness/2025ICSCRM_1.jpg" alt="" loading="lazy"></span><span class="tt">2025 ICSCRM</span><span class="ts">(박현용)</span></button></li>
+  <li><button class="item" type="button" data-src="images/gallery/Awardness/2025KOES" data-count="2" data-ext="jpg"><span class="ph"><img src="images/gallery/Awardness/2025KOES_1.jpg" alt="" loading="lazy"></span><span class="tt">2025 한국LED광전자학회</span><span class="ts">(이연주,송상윤)</span></button></li>
+  <li><button class="item" type="button" data-src="images/gallery/Awardness/2024KIEE" data-count="1" data-ext="jpg"><span class="ph"><img src="images/gallery/Awardness/2024KIEE_1.jpg" alt="" loading="lazy"></span><span class="tt">2024 KIEE</span><span class="ts">(장태현)</span></button></li>
+  <li><button class="item" type="button" data-src="images/gallery/Awardness/2024KIEEME" data-count="2" data-ext="jpg"><span class="ph"><img src="images/gallery/Awardness/2024KIEEME_1.jpg" alt="" loading="lazy"></span><span class="tt">2024 KIEEME</span><span class="ts">(김연준)</span></button></li>
+  <li><button class="item" type="button" data-src="images/gallery/Awardness/2023KIEEME" data-count="2" data-ext="jpg"><span class="ph"><img src="images/gallery/Awardness/2023KIEEME_1.jpg" alt="" loading="lazy"></span><span class="tt">2023 KIEEME</span><span class="ts">(이연주)</span></button></li>
+</ul>
     </div>
-
-    <div id="imageModal" class="modal">
-        <span class="close-btn" onclick="closeModal()">&times;</span>
-        <a class="nav-btn prev-btn" onclick="changeImage(-1)">&#10094;</a>
-        <div class="modal-content-wrapper">
-            <img id="modalImg" class="modal-img" src="" alt="Full Image">
-        </div>
-        <div id="modalCaption" class="modal-caption">Caption Text</div>
-        <a class="nav-btn next-btn" onclick="changeImage(1)">&#10095;</a>
+  </div>
+</section>
+<section class="sec" id="g-2026">
+  <div class="wrap sec-in">
+    <h2 class="sec-t">2026</h2>
+    <div class="sec-b">
+<ul class="items photo">
+  <li><button class="item" type="button" data-src="images/gallery/2026/Lab2026" data-count="8" data-ext="jpg"><span class="ph"><img src="images/gallery/2026/Lab2026_1.jpg" alt="" loading="lazy"></span><span class="tt">2026 UHPS</span></button></li>
+</ul>
     </div>
+  </div>
+</section>
+<section class="sec" id="g-2025">
+  <div class="wrap sec-in">
+    <h2 class="sec-t">2025</h2>
+    <div class="sec-b">
+<ul class="items photo">
+  <li><button class="item" type="button" data-src="images/gallery/2025/Fall2025" data-count="2" data-ext="jpg"><span class="ph"><img src="images/gallery/2025/Fall2025_1.jpg" alt="" loading="lazy"></span><span class="tt">2025 Outing</span></button></li>
+  <li><button class="item" type="button" data-src="images/gallery/2025/All2025" data-count="3" data-ext="jpg"><span class="ph"><img src="images/gallery/2025/All2025_1.jpg" alt="" loading="lazy"></span><span class="tt">2025 UHPS</span></button></li>
+  <li><button class="item" type="button" data-src="images/gallery/2025/Winter2025" data-count="2" data-ext="jpg"><span class="ph"><img src="images/gallery/2025/Winter2025_1.jpg" alt="" loading="lazy"></span><span class="tt">2025 Graduate</span></button></li>
+</ul>
+    </div>
+  </div>
+</section>
+<section class="sec" id="g-2024">
+  <div class="wrap sec-in">
+    <h2 class="sec-t">2024</h2>
+    <div class="sec-b">
+<ul class="items photo">
+  <li><button class="item" type="button" data-src="images/gallery/2024/Fall2024" data-count="6" data-ext="jpg"><span class="ph"><img src="images/gallery/2024/Fall2024_1.jpg" alt="" loading="lazy"></span><span class="tt">2024 H2</span></button></li>
+  <li><button class="item" type="button" data-src="images/gallery/2024/Spring2024" data-count="4" data-ext="jpg"><span class="ph"><img src="images/gallery/2024/Spring2024_1.jpg" alt="" loading="lazy"></span><span class="tt">2024 Spring</span></button></li>
+</ul>
+    </div>
+  </div>
+</section>
+<section class="sec" id="g-2023">
+  <div class="wrap sec-in">
+    <h2 class="sec-t">2023</h2>
+    <div class="sec-b">
+<ul class="items photo">
+  <li><button class="item" type="button" data-src="images/gallery/2023/Summer2023" data-count="6" data-ext="jpg"><span class="ph"><img src="images/gallery/2023/Summer2023_1.jpg" alt="" loading="lazy"></span><span class="tt">2023 Summer</span></button></li>
+  <li><button class="item" type="button" data-src="images/gallery/2023/2Summer2023" data-count="1" data-ext="jpg"><span class="ph"><img src="images/gallery/2023/2Summer2023_1.jpg" alt="" loading="lazy"></span><span class="tt">2023 KIEEME</span></button></li>
+</ul>
+    </div>
+  </div>
+</section>
+<section class="sec" id="g-2022">
+  <div class="wrap sec-in">
+    <h2 class="sec-t">2022</h2>
+    <div class="sec-b">
+<ul class="items photo">
+  <li><button class="item" type="button" data-src="images/gallery/2022/Winter2022" data-count="3" data-ext="jpg"><span class="ph"><img src="images/gallery/2022/Winter2022_1.jpg" alt="" loading="lazy"></span><span class="tt">2022 Year-end</span></button></li>
+</ul>
+    </div>
+  </div>
+</section>
 
-    <footer>
-        <div class="footer-inner">
-            <div class="footer-contact">
-                <span class="contact-label">CONTACT NUMBER</span> 
-                <span>|</span> 
-                <span>TEL. +82-10-6495-2566</span> <span>|</span>
-                <span>E-mail. h.kang@kentech.ac.kr</span>
-            </div>
-            <hr class="footer-line">
-            <div class="footer-info">
-                <span>UHPS</span> <span>|</span>
-                <span>Prof : Hyemin Kang</span> <span>|</span>
-                <span>Address : 21 KENTECH-gil, Naju-si, Jeollanam-do, 58330, Republic of Korea (ZIP: 58330)</span>
-                <br>
-                <span style="font-size: 13px; color: #999; margin-top: 10px; display: block;">COPYRIGHTⓒ UHPS All rights reserved.</span>
-            </div>
-        </div>
-    </footer>
-
-    <script>
-        // 5장씩 자동 생성 함수
-        // ext: 확장자 (생략 시 .jpg)
-        function generateItems(basePath, titleBase, count, ext = '.jpg') {
-            let items = [];
-            for (let i = 1; i <= count; i++) {
-                items.push({ src: basePath + '_' + i + ext, title: titleBase + ' ' + i });
-            }
-            return items;
-        }
-
-        // ★ Gallery 데이터 설정 ★
-        const galleryData = {
-            //Awardness
-            '2025MOBIS': generateItems('images/gallery/Awardness/2025MOBIS', '2025 MOBIS-', 2),
-            '2025KIEE': generateItems('images/gallery/Awardness/2025KIEE', '2025 KIEE-', 2),
-            '2025ICSCRM': generateItems('images/gallery/Awardness/2025ICSCRM', '2025 ICSCRM-', 2),
-            '2025KOES': generateItems('images/gallery/Awardness/2025KOES', '2025 KOES-', 2),
-            '2024KIEE': generateItems('images/gallery/Awardness/2024KIEE', '2024 KIEE-', 1), 
-            '2024KIEEME': generateItems('images/gallery/Awardness/2024KIEEME', '2024 KIEEME-', 2),   
-            '2023KIEEME': generateItems('images/gallery/Awardness/2023KIEEME', '2023 KIEEME-', 2),   
-
-            // 2026
-            'Lab2026': generateItems('images/gallery/2026/Lab2026', '2026 UHPS-', 8),
-            // 2025
-            'Fall2025': generateItems('images/gallery/2025/Fall2025', '2025 Fall-', 2),
-            'All2025': generateItems('images/gallery/2025/All2025', '2025 UHPS-', 3),
-            'Winter2025': generateItems('images/gallery/2025/Winter2025', 'Graduation Ceremony-', 2),
-            // 2024
-            'Fall2024': generateItems('images/gallery/2024/Fall2024', '2024 H2-', 6),            
-            'Spring2024': generateItems('images/gallery/2024/Spring2024', '2024 Spring-', 4),
-            // 2023
-            '2Summer2023': generateItems('images/gallery/2023/2Summer2023', '2023 KIEEME-', 1),
-            'Summer2023': generateItems('images/gallery/2023/Summer2023', '2023 Summer-', 6),
-            // 2022
-            'Winter2022': generateItems('images/gallery/2022/Winter2022', '2022 Year-end-', 3)
-        };
-
-        // 모달 기능
-        let currentGroupKey = '';
-        let currentIndex = 0;
-
-        function openModal(groupKey) {
-            if(!galleryData[groupKey]) return;
-            currentGroupKey = groupKey;
-            currentIndex = 0;
-            updateModalContent();
-            document.getElementById('imageModal').style.display = 'flex';
-        }
-        function closeModal() {
-            document.getElementById('imageModal').style.display = 'none';
-        }
-        function changeImage(dir) {
-            const images = galleryData[currentGroupKey];
-            currentIndex += dir;
-            if(currentIndex >= images.length) currentIndex = 0;
-            else if(currentIndex < 0) currentIndex = images.length - 1;
-            updateModalContent();
-        }
-        function updateModalContent() {
-            const item = galleryData[currentGroupKey][currentIndex];
-            document.getElementById('modalImg').src = item.src;
-            document.getElementById('modalCaption').innerText = item.title;
-        }
-        window.onclick = function(e) {
-            if(e.target == document.getElementById('imageModal')) closeModal();
-        }
-
-        // 모바일 메뉴 토글
-        function toggleDropdown(event) {
-            event.preventDefault();
-            event.stopPropagation();
-            const parentLi = event.target.closest('.dropdown');
-            const isActive = parentLi.classList.contains('active');
-            document.querySelectorAll('.dropdown').forEach(el => el.classList.remove('active'));
-            if (!isActive) parentLi.classList.add('active');
-        }
-        document.addEventListener('click', function(event) {
-            if (!event.target.closest('.dropdown')) {
-                document.querySelectorAll('.dropdown').forEach(el => el.classList.remove('active'));
-            }
-        });
-    </script>
-
+</main>
+<footer class="site-foot">
+  <div class="foot-in wrap">
+    <b>UHPS</b><span>Prof : Hyemin Kang</span>
+    <span>TEL. <a href="tel:+821064952566">+82-10-6495-2566</a></span>
+    <span>E-mail. <a href="mailto:h.kang@kentech.ac.kr">h.kang@kentech.ac.kr</a></span>
+    <span>Address : 21 KENTECH-gil, Naju-si, Jeollanam-do, 58330, Republic of Korea (ZIP: 58330)</span>
+    <small>COPYRIGHTⓒ UHPS All rights reserved.</small>
+  </div>
+</footer>
+<dialog class="lb" aria-label="사진 크게 보기">
+  <div class="lb-card">
+    <div class="lb-head"><p><strong class="lb-title"></strong><span class="lb-sub"></span></p><button class="lb-close" type="button" aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="lb-stage"><img src="data:," alt=""><button class="lb-prev" type="button" aria-label="이전 사진"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button class="lb-next" type="button" aria-label="다음 사진"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
+    <div class="lb-thumbs"></div>
+  </div>
+</dialog>
+<script src="site.js"></script>
 </body>
 </html>

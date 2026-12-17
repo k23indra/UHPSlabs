@@ -1,472 +1,98 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>KENTECH UHPS Lab</title>
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
-    <style>
-        /* [기본 스타일] */
-        body { margin: 0; padding: 0; font-family: 'Noto Sans KR', sans-serif; color: #333; line-height: 1.6; }
-        a { text-decoration: none; color: inherit; }
-        ul { list-style: none; padding: 0; margin: 0; }
-        
-        /* [헤더] */
-        header { 
-            display: flex; justify-content: space-between; align-items: center; 
-            padding: 0 70px; 
-            height: 100px; 
-            border-bottom: 1px solid #ddd; background: #fff; 
-            position: sticky; top: 0; z-index: 1000; 
-            overflow: visible; 
-            white-space: nowrap; 
-        }
-        
-        .logo { display: flex; align-items: center; height: 100px; gap: 20px; }
-        .logo-img-fixed { height: 45px; width: auto; object-fit: contain; display: block; transition: height 0.3s; }
-
-        nav > ul { display: flex; gap: 25px; height: 100%; align-items: center; }
-        nav > ul > li { position: relative; height: 100%; display: flex; align-items: center; cursor: pointer; }
-        nav > ul > li > a { font-weight: 500; font-size: 16px; transition: all 0.3s; display: flex; align-items: center; height: 100%; }
-        nav > ul > li > a:hover { color: #004094; }
-
-        /* [드롭다운 메뉴] */
-        .dropdown-content { 
-            display: none; 
-            position: absolute; top: 100%; left: 50%; transform: translateX(-50%); 
-            background-color: #fff; 
-            min-width: 200px; 
-            height: auto !important; 
-            box-shadow: 0 10px 20px rgba(0,0,0,0.15); 
-            border: 1px solid #ddd; border-top: 4px solid #004094; 
-            padding: 15px 0; 
-            z-index: 9999; border-radius: 0 0 8px 8px; 
-        }
-        .dropdown-content::before { content: ""; position: absolute; top: -20px; left: 0; width: 100%; height: 20px; background: transparent; }
-        .dropdown-content li { display: block; text-align: center; }
-        .dropdown-content a { padding: 15px 10px; color: #444; font-size: 15px; font-weight: 500; width: 100%; display: block; height: auto; box-sizing: border-box; }
-        .dropdown-content a:hover { background-color: #f4f8fb; color: #004094; font-weight: bold; }
-        .dropdown:hover .dropdown-content, .dropdown.active .dropdown-content { display: block; }
-
-        /* [메인 배너] 왼쪽 소개 패널 + 오른쪽 사진 슬라이드 */
-        .main-banner { display: flex; height: clamp(600px, 34vw, 780px); background: #00306c; position: relative; }
-        .banner-text { width: 38%; color: #fff; padding: 0 60px; display: flex; flex-direction: column; justify-content: center; box-sizing: border-box; position: relative; z-index: 1; }
-        .banner-text::before { content: ""; position: absolute; inset: 0; background: url('images/main/Main_Body1.png') center / cover no-repeat; opacity: 0.18; z-index: -1; } /* 캠퍼스 사진 배경 (흐리게) */
-        .banner-kicker { font-size: 14px; letter-spacing: 4px; opacity: 0.7; font-weight: 500; }
-        .banner-text h2 { font-size: 72px; margin: 5px 0 0; font-weight: 800; letter-spacing: -2px; line-height: 1.1; }
-        .banner-text p { font-size: 20px; margin: 10px 0 0; opacity: 0.9; }
-        .banner-line { width: 60px; height: 3px; background: #6fa8ff; margin: 30px 0; }
-        .banner-text .banner-desc { font-size: 15px; opacity: 0.75; line-height: 1.7; margin: 0; }
-        .banner-media { width: 62%; position: relative; overflow: hidden; background: #001a3d; }
-
-        /* [메인 슬라이드] 천천히 겹쳐 바뀌면서 옆으로 흐름 */
-        .hero-slide { position: absolute; inset: 0; opacity: 0; transition: opacity 1.6s ease; }
-        .hero-slide.active { opacity: 1; z-index: 1; }
-        .hero-slide img { width: 100%; height: 100%; object-fit: cover; display: block; transform: scale(1.04) translateX(1.5%); }
-        .hero-slide.active img { animation: drift 8s linear forwards; }
-        @keyframes drift { from { transform: scale(1.04) translateX(1.5%); } to { transform: scale(1.04) translateX(-1.5%); } }
-
-        /* [슬라이드 넘기기] 사진 왼쪽/오른쪽 절반 클릭. 화살표는 마우스 올릴 때만 표시 */
-        .zone { position: absolute; top: 0; bottom: 0; width: 50%; z-index: 3; background: none; border: none; cursor: pointer; color: #fff; font-size: 22px; opacity: 0; transition: opacity 0.3s; padding: 0 28px; }
-        .zone-prev { left: 0; text-align: left; } .zone-next { right: 0; text-align: right; }
-        .zone i { text-shadow: 0 1px 6px rgba(0,0,0,0.5); }
-        .banner-media:hover .zone { opacity: 0.55; }
-        .zone:hover { opacity: 0.95 !important; }
-
-        /* [바로가기 버튼] 라인형 */
-        .quick-link-section { background-color: #fff; padding: 40px 20px 0 20px; display: flex; justify-content: center; }
-        .quick-link-container { display: flex; gap: 30px; width: 100%; max-width: 900px; }
-        .link-box { flex: 1; display: flex; align-items: center; gap: 16px; height: 60px; padding: 0 24px; border: 1px solid #00306c; border-radius: 4px; color: #00306c; font-size: 17px; font-weight: 700; transition: background 0.25s, color 0.25s; }
-        .link-box span { flex: 1; }
-        .link-icon { font-size: 20px; width: 24px; text-align: center; }
-        .link-go { font-size: 14px; transition: transform 0.25s; }
-        .link-box:hover { background: #00306c; color: #fff; }
-        .link-box:hover .link-go { transform: translateX(4px); }
-
-        /* [What we do 섹션] */
-        .what-we-do { padding: 80px 20px; max-width: 1200px; margin: 0 auto; text-align: center; }
-        .section-header { margin-bottom: 60px; text-align: left; border-bottom: none; }
-        .section-header h2 { font-size: 32px; color: #222; margin: 0; display: flex; align-items: center; gap: 10px; }
-        .section-header h2::before { content: "●"; font-size: 20px; color: #000; } 
-
-        .icon-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 40px; }
-        .icon-box { display: flex; flex-direction: column; align-items: center; padding: 20px; }
-        .icon-img { height: 100px; width: auto; margin-bottom: 20px; object-fit: contain; }
-        .icon-box h3 { font-size: 18px; font-weight: 700; margin-bottom: 15px; color: #000; height: 60px; display: flex; align-items: center; justify-content: center; }
-        .icon-box p { font-size: 14px; color: #555; font-weight: 500; }
-
-        /* [푸터] */
-        footer { background: #fff; color: #333; padding: 60px 20px; border-top: 1px solid #eee; font-size: 14px; }
-        .footer-inner { max-width: 1200px; margin: 0 auto; text-align: left; }
-        .footer-contact { display: flex; gap: 30px; align-items: center; font-weight: bold; font-size: 16px; color: #000; margin-bottom: 20px; }
-        .contact-label { font-size: 18px; font-weight: 900; margin-right: 10px; }
-        .footer-line { height: 1px; background-color: #ddd; border: none; margin: 20px 0; }
-        .footer-info { line-height: 1.8; color: #555; font-weight: 500; }
-        .footer-info span { margin-right: 15px; }
-
-        /* ★★★ [반응형 스타일] ★★★ */
-        @media screen and (max-width: 1600px) {
-            header { padding: 0 30px; }
-            .logo { gap: 15px; }
-            .logo-img-fixed { height: 30px; }
-            nav > ul { gap: 15px; }
-            nav > ul > li > a { font-size: 12px; }
-        }
-
-        @media screen and (max-width: 1100px) {
-            header { padding: 0 15px; }
-            .logo-img-fixed { height: 25px; }
-            nav > ul { gap: 10px; }
-            nav > ul > li > a { font-size: 10px; }
-            
-        }
-
-        @media screen and (max-width: 870px) {
-            header { height: auto; flex-direction: column; padding: 20px; gap: 20px; }
-            .logo { height: auto; margin-bottom: 10px; width: 100%; justify-content: center; }
-            .logo-img-fixed { height: 25px; }
-            nav > ul { flex-wrap: wrap; justify-content: center; gap: 10px 20px; width: 100%; }
-            nav > ul > li > a { font-size: 14px; }
-            
-            /* 메인 배너 모바일: 사진 위, 소개 아래 */
-            .main-banner { flex-direction: column-reverse; height: auto; }
-            .banner-text, .banner-media { width: 100%; }
-            .banner-media { height: 280px; }
-            .banner-text { padding: 35px 25px; }
-            .banner-text h2 { font-size: 44px; }
-            .banner-text p { font-size: 16px; }
-            .banner-line { margin: 18px 0; }
-            .zone i { display: none; }
-
-            /* 바로가기 모바일: 세로 배치 */
-            .quick-link-container { flex-direction: column; gap: 14px; }
-            .link-box { font-size: 15px; }
-
-            .container, .what-we-do { padding: 50px 20px; }
-            .section-header h2 { font-size: 26px; }
-
-            /* 푸터 모바일 */
-            .footer-contact { flex-direction: column; align-items: flex-start; gap: 8px; font-size: 12px; }
-            .footer-contact span:nth-child(even) { display: none; }
-            .footer-info span { display: block; margin-bottom: 3px; font-size: 9px; }
-            .footer-info span:nth-child(even) { display: none; }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KENTECH UHPS Lab</title>
+<meta name="description" content="Ultra-High Power Semiconductor Lab, KENTECH">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="style.css">
 </head>
-<body>
-    <style> 
-        /*위 <body>아래의 style부터 아래 ~</script>이 경고 팝업. */
-        /* 팝업 배경 (어둡게 처리) */
-        #maintenance-popup-overlay {
-            display: none; /* ★ 평소에는 none, 공지 시 flex 로 변경 ★ */
-            position: fixed;
-            top: 0; left: 0;
-            width: 100%; height: 100%;
-            background-color: rgba(0, 0, 0, 0.7);
-            z-index: 9999;
-            justify-content: center;
-            align-items: center;
-        }
-
-        /* 팝업창 본체 */
-        .popup-box {
-            background: #fff;
-            width: 90%; max-width: 600px; /* PC 1/2 느낌, 모바일 최적화 */
-            border-radius: 15px;
-            overflow: hidden;
-            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
-            text-align: center;
-            padding: 40px 30px;
-            position: relative;
-        }
-
-        /* 사이렌 아이콘 (FontAwesome 사용) */
-        .popup-icon {
-            font-size: 50px;
-            color: #ff4d4d; /* 붉은색 */
-            margin-bottom: 20px;
-            animation: blink 2s infinite; /* 깜빡임 효과 */
-        }
-        @keyframes blink { 50% { opacity: 0.6; } }
-
-        /* 타이틀 */
-        .popup-title {
-            font-size: 28px;
-            font-weight: 800;
-            color: #333;
-            line-height: 1.3;
-            margin-bottom: 30px;
-        }
-        .popup-title span { color: #d32f2f; } /* 빨간색 강조 */
-
-        /* 정보 테이블 박스 */
-        .popup-info-box {
-            border: 2px solid #eee;
-            border-radius: 10px;
-            padding: 20px;
-            margin-bottom: 20px;
-            text-align: left;
-            background-color: #f9f9f9;
-        }
-        .info-row {
-            display: flex;
-            margin-bottom: 15px;
-            font-size: 16px;
-        }
-        .info-row:last-child { margin-bottom: 0; }
-        
-        .info-label {
-            width: 80px;
-            font-weight: 700;
-            color: #fff;
-            background-color: #2c3e50; /* 남색 라벨 배경 */
-            padding: 5px 10px;
-            border-radius: 5px;
-            text-align: center;
-            margin-right: 15px;
-            flex-shrink: 0;
-            font-size: 14px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-        .info-content {
-            display: flex;
-            align-items: center;
-            font-weight: 500;
-            color: #333;
-            word-break: keep-all;
-        }
-
-        /* 하단 담당자 안내 */
-        .popup-footer-text {
-            font-size: 14px;
-            color: #888;
-            margin-bottom: 30px;
-        }
-
-        /* 닫기 버튼 */
-        .popup-close-btn {
-            background-color: #333;
-            color: #fff;
-            border: none;
-            padding: 12px 40px;
-            font-size: 16px;
-            font-weight: 700;
-            border-radius: 5px;
-            cursor: pointer;
-            transition: background 0.3s;
-        }
-        .popup-close-btn:hover { background-color: #555; }
-
-        /* 모바일 대응 */
-        @media screen and (max-width: 500px) {
-            .popup-box { padding: 30px 20px; width: 90%; }
-            .popup-title { font-size: 22px; }
-            .info-row { flex-direction: column; gap: 5px; }
-            .info-label { width: fit-content; }
-        }
-    </style>
-
-    <div id="maintenance-popup-overlay">
-        <div class="popup-box">
-            <div class="popup-icon"><i class="fas fa-exclamation-triangle"></i></div> <div class="popup-title">
-                홈페이지<br>
-                <span>업데이트 중</span>
-            </div>
-
-            <div class="popup-info-box">
-                <div class="info-row">
-                    <div class="info-label">중단일시</div>
-                    <div class="info-content">2025. 11. 01. ~ 2025. 12. 31.</div> </div>
-                <div class="info-row">
-                    <div class="info-label">중단사유</div>
-                    <div class="info-content">서버 안정화 및 콘텐츠 업데이트</div> </div>
-            </div>
-
-            <div class="popup-footer-text">
-                ※ 진행 상황에 따라 시간은 변동될 수 있습니다.<br>
-                담당자: k23indra@kentech.ac.kr
-            </div>
-
-            <button class="popup-close-btn" onclick="closePopup()">닫기</button>
-        </div>
+<body class="p-index">
+<a class="skip" href="#main">본문 바로가기</a>
+<header class="site-head">
+  <div class="head-in wrap">
+    <div class="brand"><a href="index.html"><img src="images/common/UHPS_Logo.png" width="670" height="102" alt="UHPS Ultra High Power Semiconductor"></a><a href="https://www.kentech.ac.kr/main.do" target="_blank" rel="noopener"><img src="images/common/KENTECH_Logo.png" width="2059" height="238" alt="KENTECH"></a></div>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+    <nav class="site-nav" id="site-nav" aria-label="주 메뉴">
+      <ul>
+        <li><a href="index.html" aria-current="page">Home</a></li>
+        <li><a href="members.html">Members</a>
+          <ul><li><a href="members.html#supervisor">Supervisor</a></li><li><a href="members.html#researcher">Researcher</a></li><li><a href="members.html#alumni">Alumni</a></li></ul>
+        </li>
+        <li><a href="research.html">Research</a>
+          <ul><li><a href="research.html#device-design">Advanced Power Device Design</a></li><li><a href="research.html#characterization">Comprehensive Device Characterization</a></li><li><a href="research.html#reliability">Module, System &amp; Reliability</a></li></ul>
+        </li>
+        <li><a href="publication.html">Publication</a></li>
+        <li><a href="facilities.html">Facilities</a>
+          <ul><li><a href="facilities.html#office">Office</a></li><li><a href="facilities.html#equipment">Equipment</a></li></ul>
+        </li>
+        <li><a href="education.html">Education</a></li>
+        <li><a href="gallery.html">Gallery</a></li>
+        <li><a href="notice.html">Notice</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<section class="hero">
+  <div class="hero-t">
+    <p class="kick">KENTECH</p>
+    <h1>UHPS</h1>
+    <p class="sub">Ultra-High Power Semiconductor Lab</p>
+    <p class="desc">From device physics to modules and systems — we design, characterize and ensure the reliability of next-generation power semiconductors.</p>
+    <div class="quick">
+      <a class="q" href="notice.html?id=3"><i class="fas fa-user-graduate" aria-hidden="true"></i><span>Graduate Admission</span><i class="fas fa-arrow-right go" aria-hidden="true"></i></a>
+      <a class="q" href="notice.html?id=2"><i class="fas fa-microscope" aria-hidden="true"></i><span>Equipment Reservation</span><i class="fas fa-arrow-right go" aria-hidden="true"></i></a>
     </div>
-
-    <script>
-        function closePopup() {
-            document.getElementById('maintenance-popup-overlay').style.display = 'none';
-        }
-        
-        // ★ [사용법] 팝업 띄우려면 아래 주석을 해제하세요 ★
-        // document.getElementById('maintenance-popup-overlay').style.display = 'flex';
-        /*위 <body>아래부터 여기 ~<script>이 경고 팝업. 윗줄(flex)줄을 주석처리하면 팝업창 사라짐 */
-    </script>
-    
-    <header>
-        <div class="logo">
-            <a href="index.html">
-                <img src="images/common/UHPS_Logo.png" alt="UHPS Logo" class="logo-img-fixed">
-            </a>
-            <a href="https://www.kentech.ac.kr/main.do" target="_blank">
-                <img src="images/common/KENTECH_Logo.png" alt="KENTECH Logo" class="logo-img-fixed">
-            </a>
-        </div>
-        <nav>
-            <ul>
-                <li><a href="index.html">Home</a></li>
-                <li class="dropdown">
-                    <a href="javascript:void(0)" onclick="toggleDropdown(event)">Members</a>
-                    <ul class="dropdown-content">
-                        <li><a href="members.html#supervisor">Supervisor</a></li>
-                        <li><a href="members.html#researcher">Researcher</a></li>
-                        <li><a href="members.html#alumni">Alumni</a></li>
-                    </ul>
-                </li>
-                <li><a href="research.html">Research</a></li>
-                <li><a href="publication.html">Publication</a></li>
-                <li class="dropdown">
-                    <a href="javascript:void(0)" onclick="toggleDropdown(event)">Facilities</a>
-                    <ul class="dropdown-content">
-                        <li><a href="facilities.html#office">Office</a></li>
-                        <li><a href="facilities.html#equipment">Equipment</a></li>
-                    </ul>
-                </li>
-                <li><a href="education.html">Education</a></li>
-                <li><a href="gallery.html">Gallery</a></li>
-                <li><a href="notice.html">Notice</a></li>
-            </ul>
-        </nav>
-    </header>
-
-    <!-- 메인 배너 -->
-    <!-- 사진 교체: images/main/slide/Main_Slide1~8.jpg 덮어쓰기 (번호 = 나오는 순서). 장수 변경 시 hero-slide 줄 추가/삭제 -->
-    <!-- object-position: center N% = 화면이 넓어 위아래가 잘릴 때 보여줄 세로 위치 (0% 맨 위, 50% 가운데, 100% 맨 아래). 얼굴이 잘리면 숫자를 줄이세요 -->
-    <section class="main-banner">
-        <div class="banner-text">
-            <span class="banner-kicker">KENTECH</span>
-            <h2>UHPS</h2>
-            <p>Ultra-High Power Semiconductor Lab</p>
-            <div class="banner-line"></div>
-            <p class="banner-desc">From device physics to modules and systems &mdash; we design, characterize and ensure the reliability of next-generation power semiconductors.</p>
-        </div>
-        <div class="banner-media">
-            <div class="hero-slide active"><img src="images/main/slide/Main_Slide1.jpg" alt="UHPS Lab 1" style="object-position: center 40%;"></div>
-            <div class="hero-slide"><img src="images/main/slide/Main_Slide2.jpg" alt="UHPS Lab 2" style="object-position: center 40%;"></div>
-            <div class="hero-slide"><img src="images/main/slide/Main_Slide3.jpg" alt="UHPS Lab 3" style="object-position: center 35%;"></div>
-            <div class="hero-slide"><img src="images/main/slide/Main_Slide4.jpg" alt="UHPS Lab 4" style="object-position: center 20%;"></div>
-            <div class="hero-slide"><img src="images/main/slide/Main_Slide5.jpg" alt="UHPS Lab 5" style="object-position: center 5%;"></div>
-            <div class="hero-slide"><img src="images/main/slide/Main_Slide6.jpg" alt="UHPS Lab 6" style="object-position: center 30%;"></div>
-            <div class="hero-slide"><img src="images/main/slide/Main_Slide7.jpg" alt="UHPS Lab 7" style="object-position: center 35%;"></div>
-            <div class="hero-slide"><img src="images/main/slide/Main_Slide8.jpg" alt="UHPS Lab 8" style="object-position: center 20%;"></div>
-            <button class="zone zone-prev" aria-label="이전 사진"><i class="fas fa-chevron-left"></i></button>
-            <button class="zone zone-next" aria-label="다음 사진"><i class="fas fa-chevron-right"></i></button>
-        </div>
-    </section>
-
-    <!-- ★  바로가기 배너 박스 섹션 ★ -->
-    <section class="quick-link-section">
-        <div class="quick-link-container">
-            <!-- 1. Graduate Admission -->
-            <a href="notice.html?id=3" class="link-box"><i class="fas fa-user-graduate link-icon"></i><span>Graduate Admission</span><i class="fas fa-arrow-right link-go"></i></a>
-            <!-- 2. Equipments Reservation -->
-            <a href="notice.html?id=2" class="link-box"><i class="fas fa-microscope link-icon"></i><span>Equipments Reservation</span><i class="fas fa-arrow-right link-go"></i></a>
-        </div>
-    </section>
-
-    <!-- What we do 섹션 -->
-    <section class="what-we-do">
-        <div class="section-header">
-            <h2>In UHPS</h2>
-        </div>
-        
-        <div class="icon-grid">
-            <div class="icon-box">
-                <a href="research.html#characterization">
-                    <img loading="lazy" src="images/main/Main_Under1.png" alt="Icon 1" class="icon-img">
-                </a>
-                <h3>Comprehensive Device Characterization</h3>
-                <p>Analyzing static and dynamic behaviors of power devices. We utilize diverse measurement platforms to evaluate switching characteristics and dynamic parameters for power devices.</p>
-            </div>
-
-            <div class="icon-box">
-                <a href="research.html#device-design">
-                    <img loading="lazy" src="images/main/Main_Under2.png" alt="Icon 2" class="icon-img">
-                </a>
-                <h3>Advanced Power Device Design</h3>
-                <p>Designing next-generation power semiconductors across various materials and structures. We focus on optimizing device physics and comprehensive structural design using advanced TCAD modeling to overcome material limits.</p>
-            </div>
-
-            <div class="icon-box">
-                <a href="research.html#reliability">
-                    <img loading="lazy" src="images/main/Main_Under3.png" alt="Icon 3" class="icon-img">
-                </a>
-                <h3>Module, System & Reliability</h3>
-                <p>Expanding research from discrete devices to modules and system-level applications. We investigate device characteristics under specific conditions to ensure reliability and performance in harsh environments.</p>
-            </div>
-        </div>
-    </section>
-
-    <footer>
-        <div class="footer-inner">
-            <div class="footer-contact">
-                <span class="contact-label">CONTACT NUMBER</span> 
-                <span>|</span> 
-                <span>TEL. +82-10-6495-2566</span> <span>|</span>
-                <span>E-mail. h.kang@kentech.ac.kr</span>
-            </div>
-            <hr class="footer-line">
-            <div class="footer-info">
-                <span>UHPS</span> <span>|</span>
-                <span>Prof : Hyemin Kang</span> <span>|</span>
-                <span>Address : 21 KENTECH-gil, Naju-si, Jeollanam-do, 58330, Republic of Korea (ZIP: 58330)</span>
-                <br>
-                <span style="font-size: 13px; color: #999; margin-top: 10px; display: block;">COPYRIGHTⓒ UHPS All rights reserved.</span>
-            </div>
-        </div>
-    </footer>
-
-    <script>
-        /* [메인 슬라이드] 6초마다 다음 사진. 사진 좌/우 클릭, 모바일 스와이프 */
-        (function () {
-            const slides = document.querySelectorAll('.hero-slide');
-            const total = slides.length;
-            let cur = 0, timer;
-            function go(n) {
-                slides[cur].classList.remove('active');
-                cur = (n + total) % total;
-                const img = slides[cur].querySelector('img');
-                img.style.animation = 'none'; void img.offsetWidth; img.style.animation = '';
-                slides[cur].classList.add('active');
-            }
-            function start() { clearInterval(timer); timer = setInterval(() => go(cur + 1), 6000); }
-            document.querySelector('.zone-prev').addEventListener('click', () => { go(cur - 1); start(); });
-            document.querySelector('.zone-next').addEventListener('click', () => { go(cur + 1); start(); });
-            const media = document.querySelector('.banner-media');
-            let sx = null;
-            media.addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, { passive: true });
-            media.addEventListener('touchend', e => { if (sx === null) return; const dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 40) { go(cur + (dx < 0 ? 1 : -1)); start(); } sx = null; });
-            start();
-        })();
-    </script>
-
-    <script>
-        function toggleDropdown(event) {
-            event.preventDefault();
-            event.stopPropagation();
-            const parentLi = event.target.closest('.dropdown');
-            const isActive = parentLi.classList.contains('active');
-            document.querySelectorAll('.dropdown').forEach(el => el.classList.remove('active'));
-            if (!isActive) parentLi.classList.add('active');
-        }
-        document.addEventListener('click', function(event) {
-            if (!event.target.closest('.dropdown')) {
-                document.querySelectorAll('.dropdown').forEach(el => el.classList.remove('active'));
-            }
-        });
-    </script>
-
+  </div>
+  <div class="slides">
+  <div class="slide active"><img src="images/main/slide/Main_Slide1.jpg" width="1920" height="1280" alt="UHPS Lab 1" style="object-position:center 40%"></div>
+  <div class="slide"><img src="images/main/slide/Main_Slide2.jpg" width="1920" height="1280" alt="UHPS Lab 2" style="object-position:center 40%" loading=lazy></div>
+  <div class="slide"><img src="images/main/slide/Main_Slide3.jpg" width="1920" height="1280" alt="UHPS Lab 3" style="object-position:center 35%" loading=lazy></div>
+  <div class="slide"><img src="images/main/slide/Main_Slide4.jpg" width="1920" height="1280" alt="UHPS Lab 4" style="object-position:center 20%" loading=lazy></div>
+  <div class="slide"><img src="images/main/slide/Main_Slide5.jpg" width="1920" height="1280" alt="UHPS Lab 5" style="object-position:center 5%" loading=lazy></div>
+  <div class="slide"><img src="images/main/slide/Main_Slide6.jpg" width="1920" height="1280" alt="UHPS Lab 6" style="object-position:center 30%" loading=lazy></div>
+  <div class="slide"><img src="images/main/slide/Main_Slide7.jpg" width="1920" height="1280" alt="UHPS Lab 7" style="object-position:center 35%" loading=lazy></div>
+  <div class="slide"><img src="images/main/slide/Main_Slide8.jpg" width="1920" height="1280" alt="UHPS Lab 8" style="object-position:center 20%" loading=lazy></div>
+  <div class="ctl"><button class="slide-prev" type="button" aria-label="이전 사진">←</button><button class="slide-next" type="button" aria-label="다음 사진">→</button><button class="slide-play" type="button" aria-label="자동 넘김 정지">❚❚</button></div>
+  <div class="slide-bar"></div>
+</div>
+</section>
+<section class="sec"><div class="wrap">
+  <h2 class="sec-t">In UHPS</h2>
+  <div class="areas"><article class="area a1"><div class="area-i"><svg class="ico" viewBox="0 0 120 80" aria-hidden="true"><rect x="3" y="3" width="114" height="74" rx="6"/><path d="M12 40h96M60 12v56" stroke-width="1.5"/><path d="M14 22h10v36h14V22h14v36h14V22h14v36h14V22h12"/><path d="M14 64c34 0 38-8 46-24s14-24 46-24"/></svg></div><h3><a href="research.html#characterization">Comprehensive Device Characterization</a></h3><p>Analyzing static and dynamic behaviors of power devices. We utilize diverse measurement platforms to evaluate switching characteristics and dynamic parameters for power devices.</p></article>
+<article class="area a2"><div class="area-i"><svg class="ico" viewBox="0 0 120 80" aria-hidden="true"><path d="M4 18h112v58H4zM4 64h112"/><path d="M46 18v26q0 8 8 8h12q8 0 8-8V18M51 18v25q0 4 4 4h10q4 0 4-4V18"/><path d="M40 18l6-10h28l6 10M16 18v12q0 8 8 8h22M104 18v12q0 8-8 8H74M30 18v5q0 5 5 5h11M90 18v5q0 5-5 5H74M22 4v14M98 4v14"/></svg></div><h3><a href="research.html#device-design">Advanced Power Device Design</a></h3><p>Designing next-generation power semiconductors across various materials and structures. We focus on optimizing device physics and comprehensive structural design using advanced TCAD modeling to overcome material limits.</p></article>
+<article class="area a3"><div class="area-i"><svg class="ico" viewBox="0 0 120 80" aria-hidden="true"><rect x="32" y="3" width="56" height="50" rx="5"/><rect x="38" y="9" width="44" height="38" rx="2"/><path d="M50 18h20v14q0 4-4 4H50zM60 28v24M54 32l-4 8v12M66 32l4 8v12"/><path d="M14 60h92v17H14zM42 53v14h5V53M53 53v14h5V53M64 53v14h5V53M75 53v14h5V53"/></svg></div><h3><a href="research.html#reliability">Module, System &amp; Reliability</a></h3><p>Expanding research from discrete devices to modules and system-level applications. We investigate device characteristics under specific conditions to ensure reliability and performance in harsh environments.</p></article>
+</div>
+</div></section>
+<section class="sec tint"><div class="wrap two">
+  <div><h2 class="sec-t">Recent papers</h2><ul class="newpubs"><li><b>Impact of Gamma-Ray Irradiation on the Dynamic Switching Performance of 650 V Field Stop IGBTs: An Experimental and Simulation Study</b><span>Junhyeok Lee, Dong-Seok Kim, Sangyoon Song and Hyemin Kang</span><em>IEEE Transactions on Electron Devices, Dec. 2025</em></li><li><b>Impact of Switching Interaction on FWD Chip Size Selection for an Asynchronous Boost Converter</b><span>Hyunyong Park, Yeonjun Kim and Hyemin Kang</span><em>Power Electronic Devices and Components, Dec. 2025</em></li><li><b>Investigation of SiC MOSFET's current hump mechanism induced by false turn-on of the high-side body diode</b><span>Taehyun Jang and Hyemin Kang</span><em>Power Electronic Devices and Components, Dec. 2025</em></li></ul><a class="more" href="publication.html">All publications</a></div>
+  <div><h2 class="sec-t">Notice</h2><ul class="news"><li><a href="notice.html?id=3"><span>대학원생 모집</span><time>2025-12-31</time></a></li><li><a href="notice.html?id=2"><span>장비 예약 문의 안내사항</span><time>2025-12-31</time></a></li><li><a href="notice.html?id=1"><span>UHPS 홈페이지 버그 문의</span><time>2025-11-28</time></a></li></ul><a class="more" href="notice.html">All notices</a></div>
+</div></section>
+<section class="campus"><img src="images/main/Main_Body1.png" width="847" height="305" alt="KENTECH campus" loading="lazy"></section>
+</main>
+<footer class="site-foot">
+  <div class="foot-in wrap">
+    <b>UHPS</b><span>Prof : Hyemin Kang</span>
+    <span>TEL. <a href="tel:+821064952566">+82-10-6495-2566</a></span>
+    <span>E-mail. <a href="mailto:h.kang@kentech.ac.kr">h.kang@kentech.ac.kr</a></span>
+    <span>Address : 21 KENTECH-gil, Naju-si, Jeollanam-do, 58330, Republic of Korea (ZIP: 58330)</span>
+    <small>COPYRIGHTⓒ UHPS All rights reserved.</small>
+  </div>
+</footer>
+<!-- 공지 팝업: 띄우려면 아래 script 안 줄 맨 앞의 주석(//)을 지우세요 -->
+<dialog class="maint" id="maintenance">
+  <h2>홈페이지 업데이트 중</h2>
+  <dl><div><dt>중단일시</dt><dd>2025. 11. 01. ~ 2025. 12. 31.</dd></div><div><dt>중단사유</dt><dd>서버 안정화 및 콘텐츠 업데이트</dd></div></dl>
+  <p>※ 진행 상황에 따라 시간은 변동될 수 있습니다.<br>담당자: k23indra@kentech.ac.kr</p>
+  <form method="dialog"><button>닫기</button></form>
+</dialog>
+<script>
+// document.getElementById('maintenance').showModal();
+</script>
+<script src="site.js"></script>
 </body>
 </html>

@@ -1,558 +1,149 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Members - KENTECH UHPS Lab</title>
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
-    
-    <style>
-        /* [공통 스타일 - Master Code 적용] */
-        body { margin: 0; padding: 0; font-family: 'Noto Sans KR', sans-serif; color: #333; line-height: 1.6; }
-        a { text-decoration: none; color: inherit; }
-        ul { list-style: none; padding: 0; margin: 0; }
-        
-        /* 헤더 */
-        header { display: flex; justify-content: space-between; align-items: center; padding: 0 70px; height: 100px; border-bottom: 1px solid #ddd; background: #fff; position: sticky; top: 0; z-index: 1000; overflow: visible; white-space: nowrap; }
-        .logo { display: flex; align-items: center; height: 100px; gap: 20px; }
-        .logo-img-fixed { height: 45px; width: auto; object-fit: contain; display: block; transition: height 0.3s; }
-        nav > ul { display: flex; gap: 25px; height: 100%; align-items: center; }
-        nav > ul > li { position: relative; height: 100%; display: flex; align-items: center; cursor: pointer; }
-        nav > ul > li > a { font-weight: 500; font-size: 16px; transition: all 0.3s; display: flex; align-items: center; height: 100%; }
-        nav > ul > li > a:hover { color: #004094; }
-
-        /* 드롭다운 */
-        .dropdown-content { display: none; position: absolute; top: 100%; left: 50%; transform: translateX(-50%); background-color: #fff; min-width: 200px; height: auto !important; box-shadow: 0 10px 20px rgba(0,0,0,0.15); border: 1px solid #ddd; border-top: 4px solid #004094; padding: 15px 0; z-index: 9999; border-radius: 0 0 8px 8px; }
-        .dropdown-content::before { content: ""; position: absolute; top: -20px; left: 0; width: 100%; height: 20px; background: transparent; }
-        .dropdown-content li { display: block; text-align: center; }
-        .dropdown-content a { padding: 15px 10px; color: #444; font-size: 15px; font-weight: 500; width: 100%; display: block; height: auto; box-sizing: border-box; }
-        .dropdown-content a:hover { background-color: #f4f8fb; color: #004094; font-weight: bold; }
-        .dropdown:hover .dropdown-content, .dropdown.active .dropdown-content { display: block; }
-
-        /* [Members 페이지 전용 스타일] */
-        .container { max-width: 1200px; margin: 0 auto; padding: 80px 20px; min-height: 600px; }
-        .member-section { display: none; margin-bottom: 100px; animation: fadeIn 0.5s ease-in-out; }
-        .member-section.active { display: block; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-
-        .section-header { font-size: 32px; font-weight: 700; color: #000; margin-bottom: 40px; padding-bottom: 15px; position: relative; width: fit-content; }
-        .section-header::after { content: ""; position: absolute; left: 0; bottom: 0; width: 60px; height: 3px; background-color: #000; }
-
-        /* ★ [핵심 수정] Supervisor 레이아웃: Flex 제거하고 Block으로 변경 ★ */
-        .supervisor-block {
-            display: block; /* Flex 제거 */
-            width: 100%;
-        }
-
-        /* ★ 왼쪽 덩어리 (사진+연락처)를 왼쪽으로 띄움(float) ★ */
-        .sup-left-float { 
-            float: left;         
-            width: 300px;        
-            margin-right: 40px;  
-            margin-bottom: 20px; 
-        }
-
-        /* ★ 사진 박스 수정: 높이 제한 해제 (사진 원본 비율 유지) ★ */
-        .prof-img-box { 
-            width: 100%; 
-            height: auto; /* 높이 자동 */
-            background-color: #f9f9f9; 
-            overflow: hidden; 
-            margin-bottom: 20px; 
-            border-radius: 5px; 
-        }
-        
-        .prof-img { 
-            width: 100%; 
-            height: auto; /* 비율 유지 */
-            display: block; 
-        }
-        
-        .prof-contact-box { padding: 5px 0; font-size: 15px; color: #444; margin-bottom: 20px; }
-        
-        /* 인사말 텍스트 */
-        .prof-bio-text { 
-            font-size: 16px; 
-            line-height: 1.8; 
-            text-align: justify; 
-            white-space: pre-line; 
-            color: #333; 
-        }
-
-        /* float 해제용 (레이아웃 깨짐 방지) */
-        .clearfix::after { content: ""; display: block; clear: both; }
-
-        .info-box { padding: 20px 0; margin-bottom: 20px; border-bottom: 1px solid #eee; clear: both; /* float 영향 끝내기 */ }
-        .info-title { font-size: 22px; font-weight: 700; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; color: #004094; }
-        
-        .career-list li { list-style: none; margin-bottom: 10px; font-size: 16px; color: #444; }
-        .pub-list li { list-style: none; margin-bottom: 15px; font-size: 15px; padding-left: 20px; position: relative; color: #444; }
-        .pub-year { font-weight: bold; display: inline-block; width: 50px; vertical-align: top; color: #000; }
-
-        /* Researcher */
-        .research-category { margin-bottom: 60px; }
-        .category-title { font-size: 24px; font-weight: 700; margin-bottom: 30px; padding-bottom: 10px; border-bottom: 1px solid #ddd; color: #000; }
-        .researcher-card { display: flex; gap: 30px; margin-bottom: 40px; align-items: flex-start; }
-        .res-img-box { width: 150px; height: 193px; background-color: #f5f5f5; flex-shrink: 0; overflow: hidden; border-radius: 5px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
-        .res-img { width: 100%; height: 100%; object-fit: cover; }
-        .res-info { flex-grow: 1; padding-top: 5px; }
-        .res-name { font-size: 20px; font-weight: 700; margin-bottom: 15px; color: #004094; }
-        .res-detail p { margin: 5px 0; color: #555; font-size: 15px; line-height: 1.6; }
-
-        /* Alumni */
-        .alumni-list { padding: 0; }
-        .alumni-list li { list-style: none; padding: 15px 0; border-bottom: 1px solid #eee; font-size: 16px; color: #444; }
-        .alumni-list li::before { content: "•"; color: #004094; margin-right: 10px; font-weight: bold; }
-
-        /* 푸터 */
-        footer { background: #fff; color: #333; padding: 60px 20px; border-top: 1px solid #eee; font-size: 14px; }
-        .footer-inner { max-width: 1200px; margin: 0 auto; text-align: left; }
-        .footer-contact { display: flex; gap: 30px; align-items: center; font-weight: bold; font-size: 16px; color: #000; margin-bottom: 20px; }
-        .contact-label { font-size: 18px; font-weight: 900; margin-right: 10px; }
-        .footer-line { height: 1px; background-color: #ddd; border: none; margin: 20px 0; }
-        .footer-info { line-height: 1.8; color: #555; font-weight: 500; }
-        .footer-info span { margin-right: 15px; }
-
-        /* ★★★ [반응형 스타일] ★★★ */
-        @media screen and (max-width: 1600px) {
-            header { padding: 0 30px; }
-            .logo { gap: 15px; }
-            .logo-img-fixed { height: 30px; }
-            nav > ul { gap: 15px; }
-            nav > ul > li > a { font-size: 12px; }
-        }
-        @media screen and (max-width: 1100px) {
-            header { padding: 0 15px; }
-            .logo-img-fixed { height: 25px; }
-            nav > ul { gap: 10px; }
-            nav > ul > li > a { font-size: 10px; }
-        }
-        @media screen and (max-width: 870px) {
-            header { height: auto; flex-direction: column; padding: 20px; gap: 20px; }
-            .logo { height: auto; margin-bottom: 10px; width: 100%; justify-content: center; }
-            .logo-img-fixed { height: 25px; }
-            nav > ul { flex-wrap: wrap; justify-content: center; gap: 10px 20px; width: 100%; }
-            nav > ul > li > a { font-size: 14px; }
-            
-            .container { padding: 50px 20px; }
-            .section-header { font-size: 26px; }
-
-            .res-name { font-size: 15px; font-weight: 600; margin-bottom: 30px; color: #004094; }
-            .res-detail p { margin: 5px 0; color: #555; font-size: 11px; line-height: 1.2; }
-
-            
-            /* 모바일에서는 사진을 너무 크게 보이지 않게 적당히 조절 (원하면 auto로 변경 가능) */
-            .prof-img-box { width: 100%; max-width: 350px; margin: 0 auto 20px auto; } 
-
-            .footer-contact { flex-direction: column; align-items: flex-start; gap: 8px; font-size: 12px; }
-            .footer-contact span:nth-child(even) { display: none; }
-            .footer-info span { display: block; margin-bottom: 3px; font-size: 9px; }
-            .footer-info span:nth-child(even) { display: none; }
-        }
-        @media screen and (max-width: 650px) {
-              /* ★ [모바일] Supervisor: float 해제하고 세로 배치 ★ */
-            .sup-left-float { float: none; width: 100%; margin-right: 0; margin-bottom: 30px; }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Members - KENTECH UHPS Lab</title>
+<meta name="description" content="Ultra-High Power Semiconductor Lab, KENTECH">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="style.css">
 </head>
-<body>
-
-    <header>
-        <div class="logo">
-            <a href="index.html">
-                <img src="images/common/UHPS_Logo.png" alt="UHPS Logo" class="logo-img-fixed">
-            </a>
-            <a href="https://www.kentech.ac.kr/main.do" target="_blank">
-                <img src="images/common/KENTECH_Logo.png" alt="KENTECH Logo" class="logo-img-fixed">
-            </a>
-        </div>
-        <nav>
-            <ul>
-                <li><a href="index.html">Home</a></li>
-                <li class="dropdown">
-                    <a href="javascript:void(0)" onclick="toggleDropdown(event)" style="color:#004094;">Members</a>
-                    <ul class="dropdown-content">
-                        <li><a href="#supervisor" onclick="showSection('supervisor')">Supervisor</a></li>
-                        <li><a href="#researcher" onclick="showSection('researcher')">Researcher</a></li>
-                        <li><a href="#alumni" onclick="showSection('alumni')">Alumni</a></li>
-                    </ul>
-                </li>
-                <li><a href="research.html">Research</a></li>
-                <li><a href="publication.html">Publication</a></li>
-                <li class="dropdown">
-                    <a href="javascript:void(0)" onclick="toggleDropdown(event)">Facilities</a>
-                    <ul class="dropdown-content">
-                        <li><a href="facilities.html#office">Office</a></li>
-                        <li><a href="facilities.html#equipment">Equipment</a></li>
-                    </ul>
-                </li>
-                <li><a href="education.html">Education</a></li>
-                <li><a href="gallery.html">Gallery</a></li>
-                <li><a href="notice.html">Notice</a></li>
-            </ul>
-        </nav>
-    </header>
-
-    <div class="container">
-        
-        <section id="supervisor" class="member-section">
-            <div class="section-header">Supervisor</div>
-            
-            <div class="supervisor-block clearfix">
-                <div class="sup-left-float">
-                    <div class="prof-img-box">
-                        <img loading="lazy" src="images/members/supervisor/Prof1.png" alt="Professor" class="prof-img">
-                    </div>
-                    <div class="prof-contact-box">
-                        <strong style="color:#004094; font-size:18px;">Contact</strong><br><br>
-                        Number: 010-6495-2566<br>
-                        E-mail: h.kang@kentech.ac.kr
-                    </div>
-                </div>
-                
-                <div class="prof-bio-text">
-Thank you for visiting the website of the Power Semiconductor Research Lab at the Korea Institute of Energy Technology (KENTECH).
-
-We are currently living in the era of an "Energy Revolution." The proliferation of electric vehicles (EVs), smart grids, and renewable energy systems demands more efficient and intelligent power control technologies.
-
-To meet these global demands, our lab aims to accelerate the realization of a Carbon-free future through advanced Power Semiconductor technologies that manage energy with maximum efficiency behind the scenes.
-
-Beyond merely creating high-performance semiconductors, we conduct our research with the pride that our technologies contribute to protecting the global environment and bridging the gap in energy inequality.
-
-Upholding KENTECH’s core values of "Excellence" and "Coexistence," we strive to become a "First Mover" in the global energy semiconductor sector through creative research that breaks conventional boundaries.
-
-We look forward to your continued interest and support.
-                </div>
-            </div>
-
-<div class="info-box">
-                <div class="info-title">Education</div>
-                <ul class="info-list">
-                    <li>2016 ~ 2019 University of Cambridge, Ph.D. in Engineering</li>
-                    <li>2010 ~ 2012 Yonsei University, M.S. in  Electrical and Electronic Engineering</li>
-                    <li>2006 ~ 2010 Yonsei University, B.S. in Electrical and Electronic Engineering</li>
-                </ul>
-            </div>
-
-            <div class="info-box">
-                <div class="info-title">Career</div>
-                <ul class="info-list">
-                    <li>2020 ~ Present : Associate Professor, KENTECH</li>
-                    <li>2019 ~ 2019 : Magnachip Semiconductor</li>
-                    <li>2012 ~ 2015 : Fairchild Semiconductor (On Semiconductor)</li>
-                </ul>
-            </div>
-        </section>
-
-
-        <section id="researcher" class="member-section">
-            <div class="section-header">Researcher</div>
-
-            <div class="research-category">
-                <div class="category-title">Integrated Ph.D. Course</div>
-
-                <div class="researcher-card">
-                    <div class="res-img-box"><img loading="lazy" src="images/members/researcher/KYJ.jpg" alt="Yeonjun Kim" class="res-img"></div>
-                    <div class="res-info">
-                        <div class="res-name">Name: Yeonjun Kim</div>
-                        <div class="res-detail"><p></p><p>Email: yjunkim@kentech.ac.kr</p><p>Duration: 2022.03 ~</p></div>
-                    </div>
-                </div>
-
-                <div class="researcher-card">
-                    <div class="res-img-box"><img loading="lazy" src="images/members/researcher/LYJ.jpg" alt="Yeonju Lee" class="res-img"></div>
-                    <div class="res-info">
-                        <div class="res-name">Name: Yeonju Lee</div>
-                        <div class="res-detail"><p></p><p>Email: lyjuuuuu@kentech.ac.kr</p><p>Duration: 2022.03 ~</p></div>
-                    </div>
-                </div>
-
-                <div class="researcher-card">
-                    <div class="res-img-box"><img loading="lazy" src="images/members/researcher/SSY.jpg" alt="Sangyoon Song" class="res-img"></div>
-                    <div class="res-info">
-                        <div class="res-name">Name: Sangyoon Song</div>
-                        <div class="res-detail"><p></p><p>Email: tkddbs45@kentech.ac.kr</p><p>Duration: 2022.09 ~</p></div>
-                    </div>
-                </div>
-
-                <div class="researcher-card">
-                    <div class="res-img-box"><img loading="lazy" src="images/members/researcher/JTH.jpg" alt="Taehyeon Jang" class="res-img"></div>
-                    <div class="res-info">
-                        <div class="res-name">Name: Taehyeon Jang</div>
-                        <div class="res-detail"><p></p><p>Email: you5456@kentech.ac.kr</p><p>Duration: 2023.03 ~</p></div>
-                    </div>
-                </div>
-
-                <div class="researcher-card">
-                    <div class="res-img-box"><img loading="lazy" src="images/members/researcher/PHY.jpg" alt="Hyunyong Park" class="res-img"></div>
-                    <div class="res-info">
-                        <div class="res-name">Name: Hyunyong Park</div>
-                        <div class="res-detail"><p></p><p>Email: k23indra@kentech.ac.kr</p><p>Duration: 2023.09 ~</p></div>
-                    </div>
-                </div>
-
-                <div class="researcher-card">
-                    <div class="res-img-box"><img loading="lazy" src="images/members/researcher/PSH.jpg" alt="Seunghyeon Park" class="res-img"></div>
-                    <div class="res-info">
-                        <div class="res-name">Name: Seunghyeon Park</div>
-                        <div class="res-detail"><p></p><p>Email: psh6343@kentech.ac.kr</p><p>Duration: 2024.09 ~</p></div>
-                    </div>
-                </div>
-
-                <div class="researcher-card">
-                    <div class="res-img-box"><img loading="lazy" src="images/members/researcher/LJH.jpg" alt="Junhyeok Lee" class="res-img"></div>
-                    <div class="res-info">
-                        <div class="res-name">Name: Junhyuk Lee</div>
-                        <div class="res-detail"><p></p><p>Email: junhyuklee001@kentech.ac.kr</p><p>Duration: 2024.09 ~</p></div>
-                    </div>
-                </div>
-
-                <div class="researcher-card">
-                    <div class="res-img-box"><img loading="lazy" src="images/members/researcher/MHY.jpg" alt="Hoyeon Moon" class="res-img"></div>
-                    <div class="res-info">
-                        <div class="res-name">Name: Hoyeon Moon</div>
-                        <div class="res-detail"><p></p><p>Email: bluebon1002@kentech.ac.kr</p><p>Duration: 2025.03 ~</p></div>
-                    </div>
-                </div>
-
-                <div class="researcher-card">
-                    <div class="res-img-box"><img loading="lazy" src="images/members/researcher/KKY.jpg" alt="Keeyong Kim" class="res-img"></div>
-                    <div class="res-info">
-                        <div class="res-name">Name: Kiyong Kim</div>
-                        <div class="res-detail"><p></p><p>Email: kkyong2003@kentech.ac.kr</p><p>Duration: 2026.03 ~ </p></div>
-                    </div>
-                </div>
-
-                <div class="researcher-card">
-                    <div class="res-img-box"><img loading="lazy" src="images/members/researcher/SYW.jpg" alt="Yeonwoo Seo" class="res-img"></div>
-                    <div class="res-info">
-                        <div class="res-name">Name: Yeonwoo Seo</div>
-                        <div class="res-detail"><p></p><p>Email: sywooeo@kentech.ac.kr</p><p>Duration: 2026.03 ~ </p></div>
-                    </div>
-                </div>
-                
-                <div class="researcher-card">
-                    <div class="res-img-box"><img loading="lazy" src="images/members/researcher/CSE.jpg" alt="Seoeun Choi" class="res-img"></div>
-                    <div class="res-info">
-                        <div class="res-name">Name: Seoeun Choi</div>
-                        <div class="res-detail"><p></p><p>Email: tjdms2902@kentech.ac.kr</p><p>Duration: 2026.03 ~ </p></div>
-                    </div>
-                </div>
-
-                <div class="researcher-card">
-                    <div class="res-img-box"><img loading="lazy" src="images/members/researcher/KYE.jpg" alt="Yeeun Kim" class="res-img"></div>
-                    <div class="res-info">
-                        <div class="res-name">Name: Yeeun Kim</div>
-                        <div class="res-detail"><p></p><p>Email: ggao1002@kentech.ac.kr </p><p>Duration: 2026.09 ~ </p></div>
-                    </div>
-                </div>
-
-                <div class="researcher-card">
-                    <div class="res-img-box"><img loading="lazy" src="images/members/researcher/KDH.jpg" alt="Dahyeon Kang" class="res-img"></div>
-                    <div class="res-info">
-                        <div class="res-name">Name: Dahyeon Kang</div>
-                        <div class="res-detail"><p></p><p>Email: kdhh10@kentech.ac.kr</p><p>Duration: 2027.03 ~ </p></div>
-                    </div>
-                </div>
-
-                <div class="researcher-card">
-                    <div class="res-img-box"><img loading="lazy" src="images/members/researcher/KHI.jpg" alt="Hyein Kim" class="res-img"></div>
-                    <div class="res-info">
-                        <div class="res-name">Name: Hyein Kim</div>
-                        <div class="res-detail"><p></p><p>Email: kimhyein@kentech.ac.kr</p><p>Duration: 2027.03 ~ </p></div>
-                    </div>
-                </div>
-
-            </div>
-
-            <div class="research-category">
-                <div class="category-title">Ph.D. Course</div>
-
-                <div class="researcher-card">
-                    <div class="res-img-box"><img loading="lazy" src="images/members/researcher/LHC.jpg" alt="Heechang Lee" class="res-img"></div>
-                    <div class="res-info">
-                        <div class="res-name">Name: Heechang Lee</div>
-                        <div class="res-detail"><p></p><p>Email: lhc4815@kentech.ac.kr</p><p>Duration: 2024.03 ~</p></div>
-                    </div>
-                </div>
-
-            </div>
-
-            <div class="research-category">
-                <div class="category-title">Undergraduate Students</div>
-                
-                <!-- 2028학번 (가나다순) -->
-                <div class="researcher-card">
-                    <div class="res-img-box"><img loading="lazy" src="images/members/researcher/KTH.jpg" alt="Taehyeon Kang" class="res-img"></div>
-                    <div class="res-info">
-                        <div class="res-name">Name: Taehyeon Kang</div>
-                        <div class="res-detail"><p></p><p>Email: kangth227@kentech.ac.kr</p><p>Duration: 2028 (expected)</p></div>
-                    </div>
-                </div>
-
-                <div class="researcher-card">
-                    <div class="res-img-box"><img loading="lazy" src="images/members/researcher/Unknown.jpg" alt="Hyungjoon Koo" class="res-img"></div>
-                    <div class="res-info">
-                        <div class="res-name">Name: Hyungjoon Koo</div>
-                        <div class="res-detail"><p></p><p>Email: (planned) </p><p>Duration: 2028 (expected)</p></div>
-                    </div>
-                </div>
-
-                <div class="researcher-card">
-                    <div class="res-img-box"><img loading="lazy" src="images/members/researcher/KHJ.jpg" alt="Hyeonjung Kim" class="res-img"></div>
-                    <div class="res-info">
-                        <div class="res-name">Name: Hyeonjung Kim</div>
-                        <div class="res-detail"><p></p><p>Email: rlaguswnd0802@kentech.ac.kr</p><p>Duration: 2028 (expected)</p></div>
-                    </div>
-                </div>
-
-                <div class="researcher-card">
-                    <div class="res-img-box"><img loading="lazy" src="images/members/researcher/PMJ.jpg" alt="Minjun Park" class="res-img"></div>
-                    <div class="res-info">
-                        <div class="res-name">Name: Minjun Park</div>
-                        <div class="res-detail"><p></p><p>Email: phioli0520@kentech.ac.kr</p><p>Duration: 2028 (expected)</p></div>
-                    </div>
-                </div>
-
-                <div class="researcher-card">
-                    <div class="res-img-box"><img loading="lazy" src="images/members/researcher/OYG.jpg" alt="Yugyeom Oh" class="res-img"></div>
-                    <div class="res-info">
-                        <div class="res-name">Name: Yugyeom Oh</div>
-                        <div class="res-detail"><p></p><p>Email: 2.dbrua5@kentech.ac.kr</p><p>Duration: 2028 (expected)</p></div>
-                    </div>
-                </div>
-
-                <div class="researcher-card">
-                    <div class="res-img-box"><img loading="lazy" src="images/members/researcher/JJW.jpg" alt="Jaewoong Jo" class="res-img"></div>
-                    <div class="res-info">
-                        <div class="res-name">Name: Jaewoong Jo</div>
-                        <div class="res-detail"><p></p><p>Email: w00ngjae@kentech.ac.kr</p><p>Duration: 2028 (expected)</p></div>
-                    </div>
-                </div>
-
-                <!-- 2029학번 (가나다순) -->
-                <div class="researcher-card">
-                    <div class="res-img-box"><img loading="lazy" src="images/members/researcher/KMC.jpg" alt="Mincheol Kim" class="res-img"></div>
-                    <div class="res-info">
-                        <div class="res-name">Name: Mincheol Kim</div>
-                        <div class="res-detail"><p></p><p>Email: kimmc050930@kentech.ac.kr</p><p>Duration: 2029 (expected)</p></div>
-                    </div>
-                </div>
-
-                <div class="researcher-card">
-                    <div class="res-img-box"><img loading="lazy" src="images/members/researcher/JSB.jpg" alt="Sebin Jang" class="res-img"></div>
-                    <div class="res-info">
-                        <div class="res-name">Name: Sebin Jang</div>
-                        <div class="res-detail"><p></p><p>Email: xibin@kentech.ac.kr</p><p>Duration: 2029 (expected)</p></div>
-                    </div>
-                </div>
-
-                <!-- 2030학번 (비공개, 가나다순) -->
-
-                <div class="researcher-card">
-                    <div class="res-img-box"><img loading="lazy" src="images/members/researcher/Unknown.jpg" alt="Unknown1" class="res-img"></div>
-                    <div class="res-info">
-                        <div class="res-name">Name: Unknown1</div>
-                        <div class="res-detail"><p></p><p>Email: (planned) </p><p>Duration: (planned) </p></div>
-                    </div>
-                </div>
-
-                <div class="researcher-card">
-                    <div class="res-img-box"><img loading="lazy" src="images/members/researcher/Unknown.jpg" alt="Unknown2" class="res-img"></div>
-                    <div class="res-info">
-                        <div class="res-name">Name: Unknown2</div>
-                        <div class="res-detail"><p></p><p>Email: (planned) </p><p>Duration: (planned) </p></div>
-                    </div>
-                </div>
-
-                <div class="researcher-card">
-                    <div class="res-img-box"><img loading="lazy" src="images/members/researcher/Unknown.jpg" alt="Unknown3" class="res-img"></div>
-                    <div class="res-info">
-                        <div class="res-name">Name: Unknown3</div>
-                        <div class="res-detail"><p></p><p>Email: (planned) </p><p>Duration: (planned) </p></div>
-                    </div>
-                </div>
-
-            </div>
-        </section>
-
-
-        <section id="alumni" class="member-section">
-            <div class="section-header">Alumni</div>
-            <div class="category-title">Alumni</div>
-            
-            <ul class="alumni-list">
-                <li>Sungjo Yoon, Master Course, 2023.03 ~ 2025.02</li>
-                <li>Name, Course work, Date start ~ Date finish</li>
-            </ul>
-        </section>
+<body class="p-members">
+<a class="skip" href="#main">본문 바로가기</a>
+<header class="site-head">
+  <div class="head-in wrap">
+    <div class="brand"><a href="index.html"><img src="images/common/UHPS_Logo.png" width="670" height="102" alt="UHPS Ultra High Power Semiconductor"></a><a href="https://www.kentech.ac.kr/main.do" target="_blank" rel="noopener"><img src="images/common/KENTECH_Logo.png" width="2059" height="238" alt="KENTECH"></a></div>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+    <nav class="site-nav" id="site-nav" aria-label="주 메뉴">
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="members.html" aria-current="page">Members</a>
+          <ul><li><a href="members.html#supervisor">Supervisor</a></li><li><a href="members.html#researcher">Researcher</a></li><li><a href="members.html#alumni">Alumni</a></li></ul>
+        </li>
+        <li><a href="research.html">Research</a>
+          <ul><li><a href="research.html#device-design">Advanced Power Device Design</a></li><li><a href="research.html#characterization">Comprehensive Device Characterization</a></li><li><a href="research.html#reliability">Module, System &amp; Reliability</a></li></ul>
+        </li>
+        <li><a href="publication.html">Publication</a></li>
+        <li><a href="facilities.html">Facilities</a>
+          <ul><li><a href="facilities.html#office">Office</a></li><li><a href="facilities.html#equipment">Equipment</a></li></ul>
+        </li>
+        <li><a href="education.html">Education</a></li>
+        <li><a href="gallery.html">Gallery</a></li>
+        <li><a href="notice.html">Notice</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<div class="page-head">
+  <div class="wrap">
+    <h1>Members</h1>
+    <nav class="jump" aria-label="이 페이지 목차"><a href="#supervisor">Supervisor</a><a href="#researcher">Researcher</a><a href="#alumni">Alumni</a></nav>
+  </div>
+</div>
+<section class="sec" id="supervisor">
+  <div class="wrap sec-in">
+    <h2 class="sec-t">Supervisor</h2>
+    <div class="sec-b">
+<div class="prof">
+  <figure class="prof-ph"><img src="images/members/supervisor/Prof1.png" width="402" height="509" alt="Hyemin Kang"></figure>
+  <div class="prof-tx">
+    <h3 class="prof-name">Hyemin Kang</h3>
+    <dl class="kv"><div><dt>Number</dt><dd><a href="tel:010-6495-2566">010-6495-2566</a></dd></div><div><dt>E-mail</dt><dd><a href="mailto:h.kang@kentech.ac.kr">h.kang@kentech.ac.kr</a></dd></div></dl>
+    <div class="bio">
+      <p>Thank you for visiting the website of the Power Semiconductor Research Lab at the Korea Institute of Energy Technology (KENTECH).</p>
+      <p>We are currently living in the era of an "Energy Revolution." The proliferation of electric vehicles (EVs), smart grids, and renewable energy systems demands more efficient and intelligent power control technologies.</p>
+      <p>To meet these global demands, our lab aims to accelerate the realization of a Carbon-free future through advanced Power Semiconductor technologies that manage energy with maximum efficiency behind the scenes.</p>
+      <p>Beyond merely creating high-performance semiconductors, we conduct our research with the pride that our technologies contribute to protecting the global environment and bridging the gap in energy inequality.</p>
+      <p>Upholding KENTECH’s core values of "Excellence" and "Coexistence," we strive to become a "First Mover" in the global energy semiconductor sector through creative research that breaks conventional boundaries.</p>
+      <p>We look forward to your continued interest and support.</p>
+    </div>
+  </div>
+</div>
+<div class="cv">
+  <div><h3>Education</h3><ul class="tl">
+    <li><span class="when">2016 ~ 2019</span><span>University of Cambridge, Ph.D. in Engineering</span></li>
+    <li><span class="when">2010 ~ 2012</span><span>Yonsei University, M.S. in Electrical and Electronic Engineering</span></li>
+    <li><span class="when">2006 ~ 2010</span><span>Yonsei University, B.S. in Electrical and Electronic Engineering</span></li>
+  </ul></div>
+  <div><h3>Career</h3><ul class="tl">
+    <li><span class="when">2020 ~ Present</span><span>Associate Professor, KENTECH</span></li>
+    <li><span class="when">2019 ~ 2019</span><span>Magnachip Semiconductor</span></li>
+    <li><span class="when">2012 ~ 2015</span><span>Fairchild Semiconductor (On Semiconductor)</span></li>
+  </ul></div>
+</div>
+    </div>
+  </div>
+</section>
+<section class="sec" id="researcher">
+  <div class="wrap sec-in">
+    <h2 class="sec-t">Researcher</h2>
+    <div class="sec-b">
+<div class="grp">
+<h3 class="grp-t">Integrated Ph.D. Course</h3>
+<ul class="people">
+  <li class="person"><img src="images/members/researcher/KYJ.jpg" width="150" height="193" alt="Yeonjun Kim" loading="lazy"><div><h4>Yeonjun Kim</h4><p><a href="mailto:yjunkim@kentech.ac.kr">yjunkim@kentech.ac.kr</a></p><p>2022.03 ~</p></div></li>
+  <li class="person"><img src="images/members/researcher/LYJ.jpg" width="150" height="193" alt="Yeonju Lee" loading="lazy"><div><h4>Yeonju Lee</h4><p><a href="mailto:lyjuuuuu@kentech.ac.kr">lyjuuuuu@kentech.ac.kr</a></p><p>2022.03 ~</p></div></li>
+  <li class="person"><img src="images/members/researcher/SSY.jpg" width="150" height="193" alt="Sangyoon Song" loading="lazy"><div><h4>Sangyoon Song</h4><p><a href="mailto:tkddbs45@kentech.ac.kr">tkddbs45@kentech.ac.kr</a></p><p>2022.09 ~</p></div></li>
+  <li class="person"><img src="images/members/researcher/JTH.jpg" width="150" height="193" alt="Taehyeon Jang" loading="lazy"><div><h4>Taehyeon Jang</h4><p><a href="mailto:you5456@kentech.ac.kr">you5456@kentech.ac.kr</a></p><p>2023.03 ~</p></div></li>
+  <li class="person"><img src="images/members/researcher/PHY.jpg" width="150" height="193" alt="Hyunyong Park" loading="lazy"><div><h4>Hyunyong Park</h4><p><a href="mailto:k23indra@kentech.ac.kr">k23indra@kentech.ac.kr</a></p><p>2023.09 ~</p></div></li>
+  <li class="person"><img src="images/members/researcher/PSH.jpg" width="150" height="193" alt="Seunghyeon Park" loading="lazy"><div><h4>Seunghyeon Park</h4><p><a href="mailto:psh6343@kentech.ac.kr">psh6343@kentech.ac.kr</a></p><p>2024.09 ~</p></div></li>
+  <li class="person"><img src="images/members/researcher/LJH.jpg" width="150" height="193" alt="Junhyuk Lee" loading="lazy"><div><h4>Junhyuk Lee</h4><p><a href="mailto:junhyuklee001@kentech.ac.kr">junhyuklee001@kentech.ac.kr</a></p><p>2024.09 ~</p></div></li>
+  <li class="person"><img src="images/members/researcher/MHY.jpg" width="150" height="193" alt="Hoyeon Moon" loading="lazy"><div><h4>Hoyeon Moon</h4><p><a href="mailto:bluebon1002@kentech.ac.kr">bluebon1002@kentech.ac.kr</a></p><p>2025.03 ~</p></div></li>
+  <li class="person"><img src="images/members/researcher/KKY.jpg" width="150" height="193" alt="Kiyong Kim" loading="lazy"><div><h4>Kiyong Kim</h4><p><a href="mailto:kkyong2003@kentech.ac.kr">kkyong2003@kentech.ac.kr</a></p><p>2026.03 ~</p></div></li>
+  <li class="person"><img src="images/members/researcher/SYW.jpg" width="150" height="193" alt="Yeonwoo Seo" loading="lazy"><div><h4>Yeonwoo Seo</h4><p><a href="mailto:sywooeo@kentech.ac.kr">sywooeo@kentech.ac.kr</a></p><p>2026.03 ~</p></div></li>
+  <li class="person"><img src="images/members/researcher/CSE.jpg" width="150" height="193" alt="Seoeun Choi" loading="lazy"><div><h4>Seoeun Choi</h4><p><a href="mailto:tjdms2902@kentech.ac.kr">tjdms2902@kentech.ac.kr</a></p><p>2026.03 ~</p></div></li>
+  <li class="person"><img src="images/members/researcher/KYE.jpg" width="150" height="193" alt="Yeeun Kim" loading="lazy"><div><h4>Yeeun Kim</h4><p><a href="mailto:ggao1002@kentech.ac.kr">ggao1002@kentech.ac.kr</a></p><p>2026.09 ~</p></div></li>
+  <li class="person"><img src="images/members/researcher/KDH.jpg" width="150" height="193" alt="Dahyeon Kang" loading="lazy"><div><h4>Dahyeon Kang</h4><p><a href="mailto:kdhh10@kentech.ac.kr">kdhh10@kentech.ac.kr</a></p><p>2027.03 ~</p></div></li>
+  <li class="person"><img src="images/members/researcher/KHI.jpg" width="150" height="193" alt="Hyein Kim" loading="lazy"><div><h4>Hyein Kim</h4><p><a href="mailto:kimhyein@kentech.ac.kr">kimhyein@kentech.ac.kr</a></p><p>2027.03 ~</p></div></li>
+</ul>
+</div>
+<div class="grp">
+<h3 class="grp-t">Ph.D. Course</h3>
+<ul class="people">
+  <li class="person"><img src="images/members/researcher/LHC.jpg" width="150" height="193" alt="Heechang Lee" loading="lazy"><div><h4>Heechang Lee</h4><p><a href="mailto:lhc4815@kentech.ac.kr">lhc4815@kentech.ac.kr</a></p><p>2024.03 ~</p></div></li>
+</ul>
+</div>
+<div class="grp">
+<h3 class="grp-t">Undergraduate Students</h3>
+<ul class="people">
+  <li class="person"><img src="images/members/researcher/KTH.jpg" width="150" height="193" alt="Taehyeon Kang" loading="lazy"><div><h4>Taehyeon Kang</h4><p><a href="mailto:kangth227@kentech.ac.kr">kangth227@kentech.ac.kr</a></p><p>2028 (expected)</p></div></li>
+  <li class="person"><img src="images/members/researcher/Unknown.jpg" width="150" height="193" alt="Hyungjoon Koo" loading="lazy"><div><h4>Hyungjoon Koo</h4><p>Email (planned)</p><p>2028 (expected)</p></div></li>
+  <li class="person"><img src="images/members/researcher/KHJ.jpg" width="150" height="193" alt="Hyeonjung Kim" loading="lazy"><div><h4>Hyeonjung Kim</h4><p><a href="mailto:rlaguswnd0802@kentech.ac.kr">rlaguswnd0802@kentech.ac.kr</a></p><p>2028 (expected)</p></div></li>
+  <li class="person"><img src="images/members/researcher/PMJ.jpg" width="150" height="193" alt="Minjun Park" loading="lazy"><div><h4>Minjun Park</h4><p><a href="mailto:phioli0520@kentech.ac.kr">phioli0520@kentech.ac.kr</a></p><p>2028 (expected)</p></div></li>
+  <li class="person"><img src="images/members/researcher/OYG.jpg" width="150" height="193" alt="Yugyeom Oh" loading="lazy"><div><h4>Yugyeom Oh</h4><p><a href="mailto:2.dbrua5@kentech.ac.kr">2.dbrua5@kentech.ac.kr</a></p><p>2028 (expected)</p></div></li>
+  <li class="person"><img src="images/members/researcher/JJW.jpg" width="150" height="193" alt="Jaewoong Jo" loading="lazy"><div><h4>Jaewoong Jo</h4><p><a href="mailto:w00ngjae@kentech.ac.kr">w00ngjae@kentech.ac.kr</a></p><p>2028 (expected)</p></div></li>
+  <li class="person"><img src="images/members/researcher/KMC.jpg" width="150" height="193" alt="Mincheol Kim" loading="lazy"><div><h4>Mincheol Kim</h4><p><a href="mailto:kimmc050930@kentech.ac.kr">kimmc050930@kentech.ac.kr</a></p><p>2029 (expected)</p></div></li>
+  <li class="person"><img src="images/members/researcher/JSB.jpg" width="150" height="193" alt="Sebin Jang" loading="lazy"><div><h4>Sebin Jang</h4><p><a href="mailto:xibin@kentech.ac.kr">xibin@kentech.ac.kr</a></p><p>2029 (expected)</p></div></li>
+  <li class="person"><img src="images/members/researcher/Unknown.jpg" width="150" height="193" alt="Unknown1" loading="lazy"><div><h4>Unknown1</h4><p>Email (planned)</p><p>(planned)</p></div></li>
+  <li class="person"><img src="images/members/researcher/Unknown.jpg" width="150" height="193" alt="Unknown2" loading="lazy"><div><h4>Unknown2</h4><p>Email (planned)</p><p>(planned)</p></div></li>
+  <li class="person"><img src="images/members/researcher/Unknown.jpg" width="150" height="193" alt="Unknown3" loading="lazy"><div><h4>Unknown3</h4><p>Email (planned)</p><p>(planned)</p></div></li>
+</ul>
+</div>
 
     </div>
+  </div>
+</section>
+<section class="sec" id="alumni">
+  <div class="wrap sec-in">
+    <h2 class="sec-t">Alumni</h2>
+    <div class="sec-b">
+<ul class="tl"><li><span class="when">2023.03 ~ 2025.02</span><span><b>Sungjo Yoon</b>, Master Course</span></li></ul>
+    </div>
+  </div>
+</section>
 
-    <footer>
-        <div class="footer-inner">
-            <div class="footer-contact">
-                <span class="contact-label">CONTACT NUMBER</span> 
-                <span>|</span> 
-                <span>TEL. +82-10-6495-2566</span> <span>|</span>
-                <span>E-mail. h.kang@kentech.ac.kr</span>
-            </div>
-            <hr class="footer-line">
-            <div class="footer-info">
-                <span>UHPS</span> <span>|</span>
-                <span>Prof : Hyemin Kang</span> <span>|</span>
-                <span>Address : 21 KENTECH-gil, Naju-si, Jeollanam-Do, Republic of Korea (ZIP: 58330)</span>
-                <br>
-                <span style="font-size: 13px; color: #999; margin-top: 10px; display: block;">COPYRIGHTⓒ UHPS All rights reserved.</span>
-            </div>
-        </div>
-    </footer>
-
-    <script>
-        function showSection(id) {
-            document.querySelectorAll('.member-section').forEach(sec => {
-                sec.classList.remove('active');
-            });
-            const target = document.getElementById(id);
-            if (target) {
-                target.classList.add('active');
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-            }
-        }
-        window.addEventListener('load', () => {
-            // 과정별 인원수 자동 표시: 카드를 추가/삭제하면 숫자가 자동으로 바뀝니다.
-            document.querySelectorAll('.research-category').forEach(cat => {
-                const title = cat.querySelector('.category-title');
-                const count = cat.querySelectorAll('.researcher-card').length;
-                if (title && count > 0) title.textContent = title.textContent.trim() + ' (' + count + ')';
-            });
-
-            const hash = window.location.hash.replace('#', '');
-            if (hash && document.getElementById(hash)) {
-                showSection(hash);
-            } else {
-                showSection('supervisor');
-            }
-        });
-        window.addEventListener('hashchange', () => {
-            const hash = window.location.hash.replace('#', '');
-            if (hash) showSection(hash);
-        });
-
-        function toggleDropdown(event) {
-            event.preventDefault();
-            event.stopPropagation();
-            const parentLi = event.target.closest('.dropdown');
-            const isActive = parentLi.classList.contains('active');
-            document.querySelectorAll('.dropdown').forEach(el => el.classList.remove('active'));
-            if (!isActive) parentLi.classList.add('active');
-        }
-        document.addEventListener('click', function(event) {
-            if (!event.target.closest('.dropdown')) {
-                document.querySelectorAll('.dropdown').forEach(el => el.classList.remove('active'));
-            }
-        });
-    </script>
-
+</main>
+<footer class="site-foot">
+  <div class="foot-in wrap">
+    <b>UHPS</b><span>Prof : Hyemin Kang</span>
+    <span>TEL. <a href="tel:+821064952566">+82-10-6495-2566</a></span>
+    <span>E-mail. <a href="mailto:h.kang@kentech.ac.kr">h.kang@kentech.ac.kr</a></span>
+    <span>Address : 21 KENTECH-gil, Naju-si, Jeollanam-do, 58330, Republic of Korea (ZIP: 58330)</span>
+    <small>COPYRIGHTⓒ UHPS All rights reserved.</small>
+  </div>
+</footer>
+<script src="site.js"></script>
 </body>
 </html>

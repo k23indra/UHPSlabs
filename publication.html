@@ -1,319 +1,127 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Publication - KENTECH UHPS Lab</title>
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
-    <style>
-        /* [공통 스타일 - Master Code 유지] */
-        body { margin: 0; padding: 0; font-family: 'Noto Sans KR', sans-serif; color: #333; line-height: 1.6; }
-        a { text-decoration: none; color: inherit; }
-        ul { list-style: none; padding: 0; margin: 0; }
-        
-        /* [헤더] */
-        header { 
-            display: flex; justify-content: space-between; align-items: center; 
-            padding: 0 70px; 
-            height: 100px; 
-            border-bottom: 1px solid #ddd; background: #fff; 
-            position: sticky; top: 0; z-index: 1000; 
-            overflow: visible; 
-            white-space: nowrap; 
-        }
-        
-        .logo { display: flex; align-items: center; height: 100px; gap: 20px; }
-        
-        /* PC 기본 로고 크기 */
-        .logo-img-fixed {
-            height: 45px;   
-            width: auto;    
-            object-fit: contain; 
-            display: block;
-            transition: height 0.3s; 
-        }
-
-        nav > ul { display: flex; gap: 25px; height: 100%; align-items: center; }
-        nav > ul > li { position: relative; height: 100%; display: flex; align-items: center; cursor: pointer; }
-        nav > ul > li > a { font-weight: 500; font-size: 16px; transition: all 0.3s; display: flex; align-items: center; height: 100%; }
-        nav > ul > li > a:hover { color: #004094; }
-
-        /* [드롭다운 메뉴] */
-        .dropdown-content { 
-            display: none; 
-            position: absolute; top: 100%; left: 50%; transform: translateX(-50%); 
-            background-color: #fff; 
-            min-width: 200px; 
-            height: auto !important; 
-            box-shadow: 0 10px 20px rgba(0,0,0,0.15); 
-            border: 1px solid #ddd; border-top: 4px solid #004094; 
-            padding: 15px 0; 
-            z-index: 9999; border-radius: 0 0 8px 8px; 
-        }
-        .dropdown-content::before { content: ""; position: absolute; top: -20px; left: 0; width: 100%; height: 20px; background: transparent; }
-        .dropdown-content li { display: block; text-align: center; }
-        .dropdown-content a { padding: 15px 10px; color: #444; font-size: 15px; font-weight: 500; width: 100%; display: block; height: auto; box-sizing: border-box; }
-        .dropdown-content a:hover { background-color: #f4f8fb; color: #004094; font-weight: bold; }
-        .dropdown:hover .dropdown-content, .dropdown.active .dropdown-content { display: block; }
-
-        /* [Publication 페이지 전용 스타일] */
-        .container { max-width: 1200px; margin: 0 auto; padding: 80px 20px; min-height: 600px; }
-        
-        .pub-section { margin-bottom: 80px; }
-        
-        /* 섹션 헤더 (Poster, Thesis) */
-        .section-header { 
-            font-size: 32px; font-weight: 700; color: #000; 
-            margin-bottom: 30px; display: flex; align-items: center; gap: 10px; 
-        }
-        .section-header::before { content: "◆"; font-size: 24px; color: #000; } 
-
-        /* 연도 헤더 */
-        .year-header {
-            font-size: 28px; font-weight: 500; color: #000;
-            margin-top: 40px; margin-bottom: 20px; padding-bottom: 10px;
-            position: relative; width: fit-content;
-        }
-        .year-header::after {
-            content: ""; position: absolute; left: 0; bottom: 0;
-            width: 50px; height: 3px; background-color: #000;
-        }
-
-        /* 논문 리스트 스타일 */
-        .pub-list { list-style: none; padding: 0; margin: 0; }
-        .pub-list li { 
-            font-size: 16px; color: #333; margin-bottom: 15px; 
-            line-height: 1.6; padding-left: 5px;
-            word-break: break-word; /* 긴 제목 줄바꿈 */
-            transition: font-size 0.3s; 
-        }
-
-        /* 저자명 강조 */
-        .author-highlight { font-weight: bold; color: #000; }
-
-        /* [푸터] */
-        footer { background: #fff; color: #333; padding: 60px 20px; border-top: 1px solid #eee; font-size: 14px; }
-        .footer-inner { max-width: 1200px; margin: 0 auto; text-align: left; }
-        .footer-contact { display: flex; gap: 30px; align-items: center; font-weight: bold; font-size: 16px; color: #000; margin-bottom: 20px; }
-        .contact-label { font-size: 18px; font-weight: 900; margin-right: 10px; }
-        .footer-line { height: 1px; background-color: #ddd; border: none; margin: 20px 0; }
-        .footer-info { line-height: 1.8; color: #555; font-weight: 500; }
-        .footer-info span { margin-right: 15px; }
-
-        /* ★★★ [반응형 스타일] ★★★ */
-        @media screen and (max-width: 1600px) {
-            header { padding: 0 30px; }
-            .logo { gap: 15px; }
-            .logo-img-fixed { height: 30px; }
-            nav > ul { gap: 15px; }
-            nav > ul > li > a { font-size: 12px; }
-            .pub-list li { font-size: 15px; }
-        }
-        @media screen and (max-width: 1100px) {
-            header { padding: 0 15px; }
-            .logo-img-fixed { height: 25px; }
-            nav > ul { gap: 10px; }
-            nav > ul > li > a { font-size: 10px; }
-            .pub-list li { font-size: 14px; }
-        }
-        @media screen and (max-width: 870px) {
-            header { height: auto; flex-direction: column; padding: 20px; gap: 20px; }
-            .logo { height: auto; margin-bottom: 10px; width: 100%; justify-content: center; }
-            .logo-img-fixed { height: 25px; }
-            nav > ul { flex-wrap: wrap; justify-content: center; gap: 10px 20px; width: 100%; }
-            nav > ul > li > a { font-size: 14px; }
-            .container { padding: 50px 20px; }
-            .pub-list li { font-size: 13px; }
-
-            .footer-contact { flex-direction: column; align-items: flex-start; gap: 8px; font-size: 12px; }
-            .footer-contact span:nth-child(even) { display: none; }
-            .footer-info span { display: block; margin-bottom: 3px; font-size: 9px; }
-            .footer-info span:nth-child(even) { display: none; }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Publication - KENTECH UHPS Lab</title>
+<meta name="description" content="Ultra-High Power Semiconductor Lab, KENTECH">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="style.css">
 </head>
-<body>
-
-    <header>
-        <div class="logo">
-            <a href="index.html">
-                <img src="images/common/UHPS_Logo.png" alt="UHPS Logo" class="logo-img-fixed">
-            </a>
-            <a href="https://www.kentech.ac.kr/main.do" target="_blank">
-                <img src="images/common/KENTECH_Logo.png" alt="KENTECH Logo" class="logo-img-fixed">
-            </a>
-        </div>
-        <nav>
-            <ul>
-                <li><a href="index.html">Home</a></li>
-                <li class="dropdown">
-                    <a href="javascript:void(0)" onclick="toggleDropdown(event)">Members</a>
-                    <ul class="dropdown-content">
-                        <li><a href="members.html#supervisor">Supervisor</a></li>
-                        <li><a href="members.html#researcher">Researcher</a></li>
-                        <li><a href="members.html#alumni">Alumni</a></li>
-                    </ul>
-                </li>
-                <li><a href="research.html">Research</a></li>
-                <li><a href="publication.html" style="color:#004094;">Publication</a></li>
-                <li class="dropdown">
-                    <a href="javascript:void(0)" onclick="toggleDropdown(event)">Facilities</a>
-                    <ul class="dropdown-content">
-                        <li><a href="facilities.html#office">Office</a></li>
-                        <li><a href="facilities.html#equipment">Equipment</a></li>
-                    </ul>
-                </li>
-                <li><a href="education.html">Education</a></li>
-                <li><a href="gallery.html">Gallery</a></li>
-                <li><a href="notice.html">Notice</a></li>
-            </ul>
-        </nav>
-    </header>
-
-    <div class="container">
-        
-        <section class="pub-section">
-            <div class="section-header">UHPS's Paper</div>
-            
-            <div class="year-group">
-                <h3 class="year-header">2025</h3>
-                <ul class="pub-list">
-                    <li><span class="author-highlight">Junhyeok Lee</span>, Dong-Seok Kim, Sangyoon Song and Hyemin Kang, "Impact of Gamma-Ray Irradiation on the Dynamic Switching Performance of 650 V Field Stop IGBTs: An Experimental and Simulation Study," <i>IEEE Transactions on Electron Devices</i>, Dec. 2025.</li>
-                    <li><span class="author-highlight">Hyunyong Park</span>, Yeonjun Kim and Hyemin Kang, "Impact of Switching Interaction on FWD Chip Size Selection for an Asynchronous Boost Converter," <i>Power Electronic Devices and Components</i>, Dec. 2025.</li>
-                    <li><span class="author-highlight">Taehyun Jang</span> and Hyemin Kang, "Investigation of SiC MOSFET's current hump mechanism induced by false turn-on of the high-side body diode," <i>Power Electronic Devices and Components</i>, Dec. 2025.</li>
-                    <li><span class="author-highlight">Yeonjun Kim</span> and Hyemin Kang, "Chip size dependent dynamic behavior of SiC MOSFETs with edge termination," <i>Power Electronic Devices and Components</i>, Dec. 2025.</li>
-                    <li><span class="author-highlight">Yeonju Lee</span> and Hyemin Kang, "On the Analysis of Asymmetrical Switching of SiC MOSFETs," <i>IEEE Transactions on Power Electronics</i>, vol. 40, no. 10, Oct. 2025.</li>
-                    <li><span class="author-highlight">Yeonjun Kim</span>, Hyunyong Park, Sungjo Yoon, and Hyemin Kang, "Evaluating current sensing methods for accurate characterization in small chip size SiC MOSFETs," <i>Power Electronic Devices and Components</i>, 2025.</li>
-                    <li><span class="author-highlight">Sangyun Song</span>, Seunghyun Park, Dong-Seok Kim, and Hyemin Kang, "Comparative Study of Proton and Gamma-Ray Radiation on the Threshold Voltage Shifts and the Reverse Recovery of Superjunction MOSFETs," <i>IEEE Transactions on Electron Devices</i>, Jan. 2025.</li>
-                </ul>
-            </div>
-
-            <div class="year-group">
-                <h3 class="year-header">2024</h3>
-                <ul class="pub-list">
-                     <li><span class="author-highlight">Yeonju Lee</span> and Hyemin Kang, "Plateau Voltage and Dynamic Capacitance Effect on SiC MOSFETs' Gate Ringing," <i>IEEE Transactions on Electron Devices</i>, Dec. 2024.</li>
-                     <li><span class="author-highlight">Yeonjun Kim</span> and Hyemin Kang, "Effect of Chip Size on Reverse Recovery of SiC MOSFETs with Edge Termination," <i>Scientific Books of Abstracts</i>, vol. 8, 2024.</li> 
-                     <li><span class="author-highlight">Sangyun Song</span>, Dong-Seok Kim, and Hyemin Kang, "Gamma Ray on Superjunction MOSFET and Gate Ringing," <i>IEEE Transactions on Electron Devices</i>, July 2024.</li>
-                    </ul>
-            </div>
-        </section>
-
-        <section class="pub-section">
-            <div class="section-header">Professor's Paper</div>
-            
-            <div class="year-group">
-                <h3 class="year-header">2024</h3>
-                <ul class="pub-list">
-                    <li><span class="author-highlight">Hyemin Kang</span> and F. Udrea, "Bipolar to unipolar conversion in superjunction MOSFETs during resonant switching," <i>Power Electronic Devices and Components</i>, vol. 9, 100071, Dec. 2024.</li>
-                </ul>
-            </div>
-
-            <div class="year-group">
-                <h3 class="year-header">2023</h3>
-                <ul class="pub-list">
-                    <li><span class="author-highlight">Hyemin Kang</span> and F. Udrea, "Gate ringing in superjunction MOSFETs with a parasitic capacitance in the load inductor," <i>Power Electronic Devices and Components</i>, vol. 4, 100029, 2023.</li>
-                </ul>
-            </div>
-
-            <div class="year-group">
-                <h3 class="year-header">2022</h3>
-                <ul class="pub-list">
-                    <li><span class="author-highlight">Hyemin Kang</span>, N. Donato, and F. Udrea, "The Effect of the Pillar Ripple on the Reverse Recovery in Superjunction Mosfets," <i>IEEE Transactions on Electron Devices</i>, vol. 69, no. 1, pp. 100009, 2022.</li>
-                    <li><span class="author-highlight">Hyemin Kang</span>, "IGBT Reverse Transfer Dynamic Capacitance," <i>IEEE Transactions on Electron Devices</i>, vol. 69, no. 12, pp. 6910-6916, 2022.</li>
-                    <li><span class="author-highlight">Hyemin Kang</span>, "Trench split gate MOSFET’s inductive switching," <i>IEEE Transactions on Electron Devices</i>, vol. 69, no. 9, pp. 5399-5403, 2022.</li>
-                </ul>
-            </div>
-
-            <div class="year-group">
-                <h3 class="year-header">2021</h3>
-                <ul class="pub-list">
-                    <li><span class="author-highlight">Hyemin Kang</span> and F. Udrea, "True origin of gate ringing in superjunction MOSFETs: Device view," <i>IEEE Transactions on Power Electronics</i>, vol. 36, no. 5, pp. 5362-5370, 2021.</li>
-                    <li><span class="author-highlight">Hyemin Kang</span>, F. Udrea et al., "The FinFET effect in Silicon Carbide MOSFETs," <i>2021 33rd International Symposium on Power Semiconductor Devices and ICs (ISPSD)</i>, 2021.</li>
-                </ul>
-            </div>
-            
-            <div class="year-group">
-                <h3 class="year-header">2020</h3>
-                <ul class="pub-list">
-                    <li><span class="author-highlight">Hyemin Kang</span>, E. M. Findlay, and F. Udrea, "Mechanisms of Asymmetrical Turn-On and Turn-Off and the Origin of Dynamic CGD Hysteresis for Hard-Switching Superjunction MOSFETs," <i>IEEE Transactions on Electron Devices</i>, vol. 67, no. 6, 2020.</li>
-                    <li><span class="author-highlight">Hyemin Kang</span> and F. Udrea, "Investigation of dynamic Rdson in Superjunction MOSFETs," <i>IEEE Transactions on Electron Devices</i>, vol. 67, no. 4, 2020.</li>
-                    <li><span class="author-highlight">Hyemin Kang</span> and F. Udrea, "Dynamic CGD and dV/dt in Superjunction MOSFETs," <i>IEEE Transactions on Electron Devices</i>, vol. 67, no. 4, 2020.</li>
-                    <li><span class="author-highlight">Hyemin Kang</span>, N. Donato, F. Udrea, "Effect of pillar ripple on static and dynamic trade-offs in superjunction MOSFETs," <i>IEEE Electron Device Letters</i>, vol. 41, no. 5, 2020.</li>
-                    <li><span class="author-highlight">Hyemin Kang</span>, F. Udrea, "Current density and gate ringing in superjunction MOSFETs," <i>2020 32nd International Symposium on Power Semiconductor Devices and ICs (ISPSD)</i>, 2020.</li>
-                    <li><span class="author-highlight">Hyemin Kang</span>, "Theory of Superjunction Devices," <i>Ph.D. Thesis, University of Cambridge</i>, 2020.</li>
-                </ul>
-            </div>
-
-            <div class="year-group">
-                <h3 class="year-header">2019</h3>
-                <ul class="pub-list">
-                    <li><span class="author-highlight">Hyemin Kang</span> and F. Udrea, "Theory of 3-D superjunction MOSFET," <i>IEEE Transactions on Electron Devices</i>, vol. 66, no. 12, 2019.</li>
-                    <li><span class="author-highlight">Hyemin Kang</span> and F. Udrea, "Analytic model of specific ON-state resistance for superjunction MOSFETs with an oxide pillar," <i>IEEE Electron Device Letters</i>, vol. 40, no. 5, 2019.</li>
-                    <li><span class="author-highlight">Hyemin Kang</span> and F. Udrea, "On the quasi-saturation in state-of-the-art power MOSFETs," <i>IEEE Electron Device Letters</i>, vol. 40, no. 5, 2019.</li>
-                    <li><span class="author-highlight">Hyemin Kang</span> and F. Udrea, "Static and dynamic figures of merits (FOM) for superjunction MOSFETs," <i>2019 31st International Symposium on Power Semiconductor Devices and ICs (ISPSD)</i>, 2019.</li>
-                </ul>
-            </div>
-
-            <div class="year-group">
-                <h3 class="year-header">2018</h3>
-                <ul class="pub-list">
-                    <li><span class="author-highlight">Hyemin Kang</span> and F. Udrea, "Material Limit of Power Devices—Applied to Asymmetric 2-D Superjunction MOSFET," <i>IEEE Transactions on Electron Devices</i>, vol. 65, no. 8, 2018.</li>
-                    <li><span class="author-highlight">Hyemin Kang</span> and F. Udrea, "True material limit of power devices—Applied to 2-D superjunction MOSFET," <i>IEEE Transactions on Electron Devices</i>, vol. 65, no. 4, 2018.</li>
-                    <li><span class="author-highlight">Hyemin Kang</span> and F. Udrea, "On the specific on-state resistance of superjunction MOSFETs with a compensated pillar," <i>IEEE Electron Device Letters</i>, vol. 39, no. 12, 2018.</li>
-                    <li><span class="author-highlight">Hyemin Kang</span> and F. Udrea, "High Pillar Doping Concentration for SiC Superjunction IGBTs," <i>2018 IEEE International Conference on Silicon Carbide and Related Materials (ICSCRM)</i>, 2018.</li>
-                    <li><span class="author-highlight">Hyemin Kang</span> and S. Kim, "A New Nonisolated High-Voltage-Gain Boost Converter With Inherent Output Voltage Balancing," <i>IEEE Transactions on Industrial Electronics</i>, vol. 65, no. 4, 2018.</li>
-                </ul>
-            </div>
-
-            <div class="year-group">
-                <h3 class="year-header">2015 & Earlier</h3>
-                <ul class="pub-list">
-                    <li><span class="author-highlight">H. Kang</span>, J. Lee, K. Lee, and Y. Choi, "Trench angle: a key design factor for a deep trench superjunction MOSFET," <i>Semiconductor Science and Technology</i>, vol. 30, no. 12, 2015.</li>
-                    <li><span class="author-highlight">H. Kang</span> et al., "n-ZnO: N/p-Si nanowire photodiode prepared by atomic layer deposition," <i>Applied Physics Letters</i>, vol. 100, no. 4, 2012.</li>
-                    <li><span class="author-highlight">H. Kang</span> et al., "Photocatalytic effect of thermal atomic layer deposition of TiO2 on stainless steel," <i>Applied Catalysis B: Environmental</i>, vol. 104, no. 1-2, pp. 6-11, 2011.</li>
-                </ul>
-            </div>
-
-        </section>
-
+<body class="p-publication">
+<a class="skip" href="#main">본문 바로가기</a>
+<header class="site-head">
+  <div class="head-in wrap">
+    <div class="brand"><a href="index.html"><img src="images/common/UHPS_Logo.png" width="670" height="102" alt="UHPS Ultra High Power Semiconductor"></a><a href="https://www.kentech.ac.kr/main.do" target="_blank" rel="noopener"><img src="images/common/KENTECH_Logo.png" width="2059" height="238" alt="KENTECH"></a></div>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+    <nav class="site-nav" id="site-nav" aria-label="주 메뉴">
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="members.html">Members</a>
+          <ul><li><a href="members.html#supervisor">Supervisor</a></li><li><a href="members.html#researcher">Researcher</a></li><li><a href="members.html#alumni">Alumni</a></li></ul>
+        </li>
+        <li><a href="research.html">Research</a>
+          <ul><li><a href="research.html#device-design">Advanced Power Device Design</a></li><li><a href="research.html#characterization">Comprehensive Device Characterization</a></li><li><a href="research.html#reliability">Module, System &amp; Reliability</a></li></ul>
+        </li>
+        <li><a href="publication.html" aria-current="page">Publication</a></li>
+        <li><a href="facilities.html">Facilities</a>
+          <ul><li><a href="facilities.html#office">Office</a></li><li><a href="facilities.html#equipment">Equipment</a></li></ul>
+        </li>
+        <li><a href="education.html">Education</a></li>
+        <li><a href="gallery.html">Gallery</a></li>
+        <li><a href="notice.html">Notice</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<div class="page-head">
+  <div class="wrap">
+    <h1>Publication</h1>
+    <nav class="jump" aria-label="이 페이지 목차"><a href="#uhps-paper">UHPS&#x27;s Paper</a><a href="#professor-paper">Professor&#x27;s Paper</a></nav>
+  </div>
+</div>
+<section class="sec" id="uhps-paper">
+  <div class="wrap sec-in">
+    <h2 class="sec-t">UHPS&#x27;s Paper</h2>
+    <div class="sec-b">
+<div class="year"><h3 class="year-t">2025</h3><ul class="pubs">
+  <li><span class="au">Junhyeok Lee</span>, Dong-Seok Kim, Sangyoon Song and Hyemin Kang, "Impact of Gamma-Ray Irradiation on the Dynamic Switching Performance of 650 V Field Stop IGBTs: An Experimental and Simulation Study," <i>IEEE Transactions on Electron Devices</i>, Dec. 2025.</li>
+  <li><span class="au">Hyunyong Park</span>, Yeonjun Kim and Hyemin Kang, "Impact of Switching Interaction on FWD Chip Size Selection for an Asynchronous Boost Converter," <i>Power Electronic Devices and Components</i>, Dec. 2025.</li>
+  <li><span class="au">Taehyun Jang</span> and Hyemin Kang, "Investigation of SiC MOSFET's current hump mechanism induced by false turn-on of the high-side body diode," <i>Power Electronic Devices and Components</i>, Dec. 2025.</li>
+  <li><span class="au">Yeonjun Kim</span> and Hyemin Kang, "Chip size dependent dynamic behavior of SiC MOSFETs with edge termination," <i>Power Electronic Devices and Components</i>, Dec. 2025.</li>
+  <li><span class="au">Yeonju Lee</span> and Hyemin Kang, "On the Analysis of Asymmetrical Switching of SiC MOSFETs," <i>IEEE Transactions on Power Electronics</i>, vol. 40, no. 10, Oct. 2025.</li>
+  <li><span class="au">Yeonjun Kim</span>, Hyunyong Park, Sungjo Yoon, and Hyemin Kang, "Evaluating current sensing methods for accurate characterization in small chip size SiC MOSFETs," <i>Power Electronic Devices and Components</i>, 2025.</li>
+  <li><span class="au">Sangyun Song</span>, Seunghyun Park, Dong-Seok Kim, and Hyemin Kang, "Comparative Study of Proton and Gamma-Ray Radiation on the Threshold Voltage Shifts and the Reverse Recovery of Superjunction MOSFETs," <i>IEEE Transactions on Electron Devices</i>, Jan. 2025.</li>
+</ul></div>
+<div class="year"><h3 class="year-t">2024</h3><ul class="pubs">
+  <li><span class="au">Yeonju Lee</span> and Hyemin Kang, "Plateau Voltage and Dynamic Capacitance Effect on SiC MOSFETs' Gate Ringing," <i>IEEE Transactions on Electron Devices</i>, Dec. 2024.</li>
+  <li><span class="au">Yeonjun Kim</span> and Hyemin Kang, "Effect of Chip Size on Reverse Recovery of SiC MOSFETs with Edge Termination," <i>Scientific Books of Abstracts</i>, vol. 8, 2024.</li>
+  <li><span class="au">Sangyun Song</span>, Dong-Seok Kim, and Hyemin Kang, "Gamma Ray on Superjunction MOSFET and Gate Ringing," <i>IEEE Transactions on Electron Devices</i>, July 2024.</li>
+</ul></div>
     </div>
+  </div>
+</section>
+<section class="sec" id="professor-paper">
+  <div class="wrap sec-in">
+    <h2 class="sec-t">Professor&#x27;s Paper</h2>
+    <div class="sec-b">
+<div class="year"><h3 class="year-t">2024</h3><ul class="pubs">
+  <li><span class="au">Hyemin Kang</span> and F. Udrea, "Bipolar to unipolar conversion in superjunction MOSFETs during resonant switching," <i>Power Electronic Devices and Components</i>, vol. 9, 100071, Dec. 2024.</li>
+</ul></div>
+<div class="year"><h3 class="year-t">2023</h3><ul class="pubs">
+  <li><span class="au">Hyemin Kang</span> and F. Udrea, "Gate ringing in superjunction MOSFETs with a parasitic capacitance in the load inductor," <i>Power Electronic Devices and Components</i>, vol. 4, 100029, 2023.</li>
+</ul></div>
+<div class="year"><h3 class="year-t">2022</h3><ul class="pubs">
+  <li><span class="au">Hyemin Kang</span>, N. Donato, and F. Udrea, "The Effect of the Pillar Ripple on the Reverse Recovery in Superjunction Mosfets," <i>IEEE Transactions on Electron Devices</i>, vol. 69, no. 1, pp. 100009, 2022.</li>
+  <li><span class="au">Hyemin Kang</span>, "IGBT Reverse Transfer Dynamic Capacitance," <i>IEEE Transactions on Electron Devices</i>, vol. 69, no. 12, pp. 6910-6916, 2022.</li>
+  <li><span class="au">Hyemin Kang</span>, "Trench split gate MOSFET’s inductive switching," <i>IEEE Transactions on Electron Devices</i>, vol. 69, no. 9, pp. 5399-5403, 2022.</li>
+</ul></div>
+<div class="year"><h3 class="year-t">2021</h3><ul class="pubs">
+  <li><span class="au">Hyemin Kang</span> and F. Udrea, "True origin of gate ringing in superjunction MOSFETs: Device view," <i>IEEE Transactions on Power Electronics</i>, vol. 36, no. 5, pp. 5362-5370, 2021.</li>
+  <li><span class="au">Hyemin Kang</span>, F. Udrea et al., "The FinFET effect in Silicon Carbide MOSFETs," <i>2021 33rd International Symposium on Power Semiconductor Devices and ICs (ISPSD)</i>, 2021.</li>
+</ul></div>
+<div class="year"><h3 class="year-t">2020</h3><ul class="pubs">
+  <li><span class="au">Hyemin Kang</span>, E. M. Findlay, and F. Udrea, "Mechanisms of Asymmetrical Turn-On and Turn-Off and the Origin of Dynamic CGD Hysteresis for Hard-Switching Superjunction MOSFETs," <i>IEEE Transactions on Electron Devices</i>, vol. 67, no. 6, 2020.</li>
+  <li><span class="au">Hyemin Kang</span> and F. Udrea, "Investigation of dynamic Rdson in Superjunction MOSFETs," <i>IEEE Transactions on Electron Devices</i>, vol. 67, no. 4, 2020.</li>
+  <li><span class="au">Hyemin Kang</span> and F. Udrea, "Dynamic CGD and dV/dt in Superjunction MOSFETs," <i>IEEE Transactions on Electron Devices</i>, vol. 67, no. 4, 2020.</li>
+  <li><span class="au">Hyemin Kang</span>, N. Donato, F. Udrea, "Effect of pillar ripple on static and dynamic trade-offs in superjunction MOSFETs," <i>IEEE Electron Device Letters</i>, vol. 41, no. 5, 2020.</li>
+  <li><span class="au">Hyemin Kang</span>, F. Udrea, "Current density and gate ringing in superjunction MOSFETs," <i>2020 32nd International Symposium on Power Semiconductor Devices and ICs (ISPSD)</i>, 2020.</li>
+  <li><span class="au">Hyemin Kang</span>, "Theory of Superjunction Devices," <i>Ph.D. Thesis, University of Cambridge</i>, 2020.</li>
+</ul></div>
+<div class="year"><h3 class="year-t">2019</h3><ul class="pubs">
+  <li><span class="au">Hyemin Kang</span> and F. Udrea, "Theory of 3-D superjunction MOSFET," <i>IEEE Transactions on Electron Devices</i>, vol. 66, no. 12, 2019.</li>
+  <li><span class="au">Hyemin Kang</span> and F. Udrea, "Analytic model of specific ON-state resistance for superjunction MOSFETs with an oxide pillar," <i>IEEE Electron Device Letters</i>, vol. 40, no. 5, 2019.</li>
+  <li><span class="au">Hyemin Kang</span> and F. Udrea, "On the quasi-saturation in state-of-the-art power MOSFETs," <i>IEEE Electron Device Letters</i>, vol. 40, no. 5, 2019.</li>
+  <li><span class="au">Hyemin Kang</span> and F. Udrea, "Static and dynamic figures of merits (FOM) for superjunction MOSFETs," <i>2019 31st International Symposium on Power Semiconductor Devices and ICs (ISPSD)</i>, 2019.</li>
+</ul></div>
+<div class="year"><h3 class="year-t">2018</h3><ul class="pubs">
+  <li><span class="au">Hyemin Kang</span> and F. Udrea, "Material Limit of Power Devices—Applied to Asymmetric 2-D Superjunction MOSFET," <i>IEEE Transactions on Electron Devices</i>, vol. 65, no. 8, 2018.</li>
+  <li><span class="au">Hyemin Kang</span> and F. Udrea, "True material limit of power devices—Applied to 2-D superjunction MOSFET," <i>IEEE Transactions on Electron Devices</i>, vol. 65, no. 4, 2018.</li>
+  <li><span class="au">Hyemin Kang</span> and F. Udrea, "On the specific on-state resistance of superjunction MOSFETs with a compensated pillar," <i>IEEE Electron Device Letters</i>, vol. 39, no. 12, 2018.</li>
+  <li><span class="au">Hyemin Kang</span> and F. Udrea, "High Pillar Doping Concentration for SiC Superjunction IGBTs," <i>2018 IEEE International Conference on Silicon Carbide and Related Materials (ICSCRM)</i>, 2018.</li>
+  <li><span class="au">Hyemin Kang</span> and S. Kim, "A New Nonisolated High-Voltage-Gain Boost Converter With Inherent Output Voltage Balancing," <i>IEEE Transactions on Industrial Electronics</i>, vol. 65, no. 4, 2018.</li>
+</ul></div>
+<div class="year"><h3 class="year-t">2015 &amp; Earlier</h3><ul class="pubs">
+  <li><span class="au">H. Kang</span>, J. Lee, K. Lee, and Y. Choi, "Trench angle: a key design factor for a deep trench superjunction MOSFET," <i>Semiconductor Science and Technology</i>, vol. 30, no. 12, 2015.</li>
+  <li><span class="au">H. Kang</span> et al., "n-ZnO: N/p-Si nanowire photodiode prepared by atomic layer deposition," <i>Applied Physics Letters</i>, vol. 100, no. 4, 2012.</li>
+  <li><span class="au">H. Kang</span> et al., "Photocatalytic effect of thermal atomic layer deposition of TiO2 on stainless steel," <i>Applied Catalysis B: Environmental</i>, vol. 104, no. 1-2, pp. 6-11, 2011.</li>
+</ul></div>
+    </div>
+  </div>
+</section>
 
-    <footer>
-        <div class="footer-inner">
-            <div class="footer-contact">
-                <span class="contact-label">CONTACT NUMBER</span> 
-                <span>|</span> 
-                <span>TEL. +82-10-6495-2566</span> <span>|</span>
-                <span>E-mail. h.kang@kentech.ac.kr</span>
-            </div>
-            <hr class="footer-line">
-            <div class="footer-info">
-                <span>UHPS</span> <span>|</span>
-                <span>Prof : Hyemin Kang</span> <span>|</span>
-                <span>Address : 21 KENTECH-gil, Naju-si, Jeollanam-Do, Republic of Korea (ZIP: 58330)</span>
-                <br>
-                <span style="font-size: 13px; color: #999; margin-top: 10px; display: block;">COPYRIGHTⓒ UHPS All rights reserved.</span>
-            </div>
-        </div>
-    </footer>
-
-    <script>
-        function toggleDropdown(event) {
-            event.preventDefault();
-            event.stopPropagation();
-            const parentLi = event.target.closest('.dropdown');
-            const isActive = parentLi.classList.contains('active');
-            document.querySelectorAll('.dropdown').forEach(el => el.classList.remove('active'));
-            if (!isActive) parentLi.classList.add('active');
-        }
-        document.addEventListener('click', function(event) {
-            if (!event.target.closest('.dropdown')) {
-                document.querySelectorAll('.dropdown').forEach(el => el.classList.remove('active'));
-            }
-        });
-    </script>
-
+</main>
+<footer class="site-foot">
+  <div class="foot-in wrap">
+    <b>UHPS</b><span>Prof : Hyemin Kang</span>
+    <span>TEL. <a href="tel:+821064952566">+82-10-6495-2566</a></span>
+    <span>E-mail. <a href="mailto:h.kang@kentech.ac.kr">h.kang@kentech.ac.kr</a></span>
+    <span>Address : 21 KENTECH-gil, Naju-si, Jeollanam-do, 58330, Republic of Korea (ZIP: 58330)</span>
+    <small>COPYRIGHTⓒ UHPS All rights reserved.</small>
+  </div>
+</footer>
+<script src="site.js"></script>
 </body>
 </html>
